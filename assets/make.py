@@ -54,12 +54,8 @@ def replace_once(text, old, new):
 
 
 def inline_scripts(page):
-    """Embeds the files loaded with <script src="…">."""
-    return re.sub(
-        r'<script src="([^"]+)"></script>',
-        lambda match: f"<script>\n{read(match[1])}</script>",
-        page,
-    )
+    """Puts the content of the files loaded with <script src="…"> inside the element."""
+    return re.sub(r'<script src="([^"]+)">', lambda match: f"<script>\n{read(match[1])}", page)
 
 
 def font_css(fonts):

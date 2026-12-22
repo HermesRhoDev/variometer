@@ -1,10 +1,10 @@
-// Licences du projet et de ce qu’il contient (application Windows uniquement).
+// Licenses of the project and of what it contains (Windows app only).
 (function () {
   if (!window.ipc) return;
   var dialog = document.getElementById("about"),
     link = document.createElement("button");
   link.className = "sec";
-  link.textContent = "Licences";
+  I18N.set(link, "about.label");
   link.addEventListener("click", function () {
     dialog.showModal();
   });
@@ -15,4 +15,5 @@
   document.getElementById("aboutSource").addEventListener("click", function () {
     window.ipc.postMessage("source:open");
   });
+  I18N.translateAll();
 })();

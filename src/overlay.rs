@@ -1,8 +1,9 @@
-//! Overlay : petite fenêtre transparente affichée par-dessus les autres applications.
+//! Overlay: small transparent window shown on top of other applications.
 
 use crate::{
     command::Command,
     data_dir,
+    language::Language,
     webview::{self, Page},
     Result,
 };
@@ -15,13 +16,13 @@ use tao::{
 use wry::{WebContext, WebView};
 
 const PAGE: &[u8] = include_bytes!("../assets/overlay.html");
-/// Marge avec le coin de l'écran, à défaut de position enregistrée.
+/// Distance to the corner of the screen when no position is saved.
 const MARGIN: i32 = 24;
-/// Partie de l'overlay qui doit rester sur l'écran, en pixels.
+/// Part of the overlay that must stay on the screen, in pixels.
 const MIN_VISIBLE: i64 = 100;
 
 pub struct Overlay {
-    // La vue est déclarée avant la fenêtre pour être détruite avant elle.
+    // The view is declared before the window so that it is dropped first.
     view: WebView,
     window: Window,
     shown: bool,
@@ -78,18 +79,24 @@ impl Overlay {
         self.window.set_visible(false);
     }
 
-    /// Verrouillé : les clics traversent l'overlay. Déverrouillé : on peut le déplacer.
+    /// Locked: clicks go through the overlay. Unlocked: it can be moved.
     pub fn set_locked(&mut self, locked: bool) {
         self.locked = locked;
         self.apply_lock();
         self.save_position();
     }
 
+    pub fn set_language(&self, language: Language) {
+        let _ = self
+            .view
+            .evaluate_script(&format!("window.I18N&&I18N.use('{}')", language.code()));
+    }
+
     pub fn drag(&self) {
         let _ = self.window.drag_window();
     }
 
-    /// Affiche une mesure, déjà mise en JSON par la page principale.
+    /// Shows a reading, already turned into JSON by the main page.
     pub fn show_measure(&self, json: &str) {
         if self.shown {
             let _ = self
@@ -98,7 +105,7 @@ impl Overlay {
         }
     }
 
-    /// Un overlay masqué n'a pas pu être déplacé : sa position enregistrée reste la bonne.
+    /// A hidden overlay cannot have been moved: its saved position is still right.
     pub fn save_position(&self) {
         if !self.shown {
             return;
@@ -123,7 +130,7 @@ impl Overlay {
 
 fn build_window(target: &EventLoopWindowTarget<Command>) -> Result<Window> {
     let builder = WindowBuilder::new()
-        .with_title("Variomètre – overlay")
+        .with_title("Vocal Variometer – overlay")
         .with_inner_size(LogicalSize::new(300.0, 220.0))
         .with_decorations(false)
         .with_transparent(true)
@@ -141,19 +148,19 @@ fn build_window(target: &EventLoopWindowTarget<Command>) -> Result<Window> {
     Ok(builder.build(target)?)
 }
 
-/// Affiche la fenêtre sans retirer le clavier au jeu ou à l'application en cours.
+/// Shows the window without taking the keyboard from the current game or application.
 fn show_without_focus(window: &Window) {
     #[cfg(windows)]
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, SetForegroundWindow};
 
-    // SAFETY : appel sans argument, qui renvoie un identifiant éventuellement nul.
+    // SAFETY: call without arguments, which returns a possibly null handle.
     #[cfg(windows)]
     let previous = unsafe { GetForegroundWindow() };
     window.set_visible(true);
     window.set_always_on_top(true);
     #[cfg(windows)]
     if !previous.is_null() {
-        // SAFETY : Windows refuse sans risque un identifiant devenu invalide.
+        // SAFETY: Windows safely rejects a handle that is no longer valid.
         unsafe { SetForegroundWindow(previous) };
     }
 }
@@ -162,7 +169,7 @@ fn position_file() -> Option<PathBuf> {
     data_dir().map(|dir| dir.join("overlay.pos"))
 }
 
-/// Dernière position connue si elle est toujours sur un écran, sinon en haut à gauche.
+/// Last known position if it is still on a screen, otherwise the top left corner.
 fn place(window: &Window) {
     let saved = position_file()
         .and_then(|file| std::fs::read_to_string(file).ok())

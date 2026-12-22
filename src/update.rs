@@ -1,4 +1,4 @@
-//! Recherche et installation des nouvelles versions publiées sur GitHub.
+//! Finds and installs new versions published on GitHub.
 
 use crate::Result;
 use semver::Version;
@@ -17,7 +17,7 @@ use ureq::{
 };
 
 pub const CURRENT: &str = env!("CARGO_PKG_VERSION");
-/// Dernière version stable : GitHub en exclut les brouillons et les préversions.
+/// Latest stable version: GitHub leaves out drafts and pre-releases.
 const LATEST: &str = "https://api.github.com/repos/HermesRhoDev/variometer/releases/latest";
 const DOWNLOADS: &str = "https://github.com/HermesRhoDev/variometer/releases/download/";
 pub const RELEASE_PAGE: &str = "https://github.com/HermesRhoDev/variometer/releases/latest";
@@ -25,12 +25,12 @@ const ASSET: &str = "variometre.exe";
 const MAX_INFO: u64 = 1024 * 1024;
 const MAX_EXE: u64 = 100 * 1024 * 1024;
 
-/// Version plus récente que celle qui tourne.
+/// Version newer than the running one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Update {
     pub version: Version,
     url: String,
-    /// Empreinte SHA-256 calculée par GitHub, en hexadécimal.
+    /// SHA-256 digest computed by GitHub, in hexadecimal.
     sha256: String,
 }
 
@@ -48,31 +48,31 @@ struct Asset {
     digest: Option<String>,
 }
 
-/// Cherche une version stable plus récente.
+/// Looks for a newer stable version.
 pub fn check() -> Result<Option<Update>> {
     let body = get(LATEST, Duration::from_secs(15), MAX_INFO)?;
     find_update(&body, &Version::parse(CURRENT)?)
 }
 
-/// Télécharge la version, la vérifie et remplace le programme. Renvoie son chemin.
+/// Downloads the version, verifies it and replaces the program. Returns its path.
 pub fn install(update: &Update) -> Result<PathBuf> {
     let exe = std::env::current_exe()?;
     let bytes = get(&update.url, Duration::from_mins(5), MAX_EXE)?;
     if sha256(&bytes) != update.sha256 {
-        return Err("le fichier téléchargé ne correspond pas à son empreinte".into());
+        return Err("the downloaded file does not match its digest".into());
     }
     replace(&exe, &bytes)?;
     Ok(exe)
 }
 
-/// Supprime ce qu'a laissé la mise à jour précédente.
+/// Removes what the previous update left behind.
 pub fn clean_up() {
     let Ok(exe) = std::env::current_exe() else {
         return;
     };
     let _ = fs::remove_file(sibling(&exe, "new"));
     let old = sibling(&exe, "old");
-    // L'ancienne version peut mettre quelques secondes à se fermer.
+    // The old version may take a few seconds to close.
     for _ in 0..10 {
         if !old.exists() || fs::remove_file(&old).is_ok() {
             return;
@@ -82,7 +82,7 @@ pub fn clean_up() {
 }
 
 fn get(url: &str, timeout: Duration, limit: u64) -> std::result::Result<Vec<u8>, ureq::Error> {
-    // Le TLS et les certificats sont ceux de Windows.
+    // TLS and certificates are those of Windows.
     let tls = TlsConfig::builder()
         .provider(TlsProvider::NativeTls)
         .root_certs(RootCerts::PlatformVerifier)
@@ -114,15 +114,15 @@ fn find_update(body: &[u8], current: &Version) -> Result<Option<Update>> {
         .assets
         .into_iter()
         .find(|asset| asset.name == ASSET)
-        .ok_or("version publiée sans programme")?;
+        .ok_or("release without a program")?;
     if !asset.browser_download_url.starts_with(DOWNLOADS) {
-        return Err("adresse de téléchargement inattendue".into());
+        return Err("unexpected download address".into());
     }
     let sha256 = asset
         .digest
         .as_deref()
         .and_then(|digest| digest.strip_prefix("sha256:"))
-        .ok_or("version publiée sans empreinte")?
+        .ok_or("release without a digest")?
         .to_ascii_lowercase();
     Ok(Some(Update {
         version,
@@ -140,7 +140,7 @@ fn sha256(bytes: &[u8]) -> String {
         })
 }
 
-/// Ajoute un suffixe au nom du programme : `variometre.exe` devient `variometre.exe.old`.
+/// Adds a suffix to the name of the program: `variometre.exe` becomes `variometre.exe.old`.
 fn sibling(exe: &Path, suffix: &str) -> PathBuf {
     let mut name = exe.as_os_str().to_owned();
     name.push(".");
@@ -148,7 +148,7 @@ fn sibling(exe: &Path, suffix: &str) -> PathBuf {
     name.into()
 }
 
-/// Windows interdit d'écraser un programme ouvert, mais permet de le renommer.
+/// Windows forbids overwriting a running program, but allows renaming it.
 fn replace(exe: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let (new, old) = (sibling(exe, "new"), sibling(exe, "old"));
     fs::write(&new, bytes)?;
@@ -157,7 +157,7 @@ fn replace(exe: &Path, bytes: &[u8]) -> std::io::Result<()> {
     }
     fs::rename(exe, &old)?;
     fs::rename(&new, exe).inspect_err(|_| {
-        // En cas d'échec, l'ancienne version reprend sa place.
+        // On failure, the old version takes its place back.
         let _ = fs::rename(&old, exe);
     })
 }
@@ -198,12 +198,12 @@ mod tests {
         for body in [
             release(
                 "v2.0.0",
-                "https://exemple.com/variometre.exe",
+                "https://example.com/variometre.exe",
                 "\"sha256:ab\"",
             ),
             release("v2.0.0", &good, "null"),
             release("v2.0.0", &good, "\"md5:ab\""),
-            release("autre", &good, "\"sha256:ab\""),
+            release("other", &good, "\"sha256:ab\""),
             br#"{"tag_name":"v2.0.0"}"#.to_vec(),
             b"<html>".to_vec(),
         ] {
@@ -219,7 +219,7 @@ mod tests {
         );
     }
 
-    /// Dossier temporaire propre à un test.
+    /// Temporary folder specific to one test.
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("variometre-{name}-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -251,19 +251,19 @@ mod tests {
             .stdout(std::process::Stdio::null())
             .spawn()
             .unwrap();
-        let result = replace(&exe, b"nouveau");
+        let result = replace(&exe, b"new");
         let still_running = running.try_wait().unwrap().is_none();
         running.kill().unwrap();
         running.wait().unwrap();
         result.unwrap();
         assert!(still_running);
-        assert_eq!(fs::read(&exe).unwrap(), b"nouveau");
+        assert_eq!(fs::read(&exe).unwrap(), b"new");
         fs::remove_dir_all(dir).unwrap();
     }
 
-    /// Vérifie la connexion réelle. Une réponse d'erreur de GitHub (404, quota) suffit.
+    /// Checks the real connection. An error response from GitHub (404, rate limit) is enough.
     #[test]
-    #[ignore = "demande un accès à Internet"]
+    #[ignore = "needs Internet access"]
     fn reaches_github() {
         match get(LATEST, Duration::from_secs(15), MAX_INFO) {
             Ok(_) | Err(ureq::Error::StatusCode(_)) => {}

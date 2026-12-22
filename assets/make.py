@@ -1,6 +1,6 @@
-"""Génère index.html et overlay.html, les pages intégrées à l'application.
+"""Builds index.html and overlay.html, the pages embedded in the app.
 
-Utilisation : python assets/make.py [dossier des polices]
+Usage: python assets/make.py [fonts folder]
 """
 
 import base64
@@ -12,7 +12,7 @@ import sys
 HERE = pathlib.Path(__file__).parent
 DEFAULT_FONTS = HERE.parent / "node_modules" / "@fontsource-variable"
 
-# (nom CSS, paquet, fichier, graisses)
+# (CSS name, package, file, weights)
 FONTS = [
     ("Bricolage Grotesque", "bricolage-grotesque", "bricolage-grotesque-latin-opsz-normal.woff2", "200 800"),
     ("Instrument Sans", "instrument-sans", "instrument-sans-latin-wght-normal.woff2", "400 700"),
@@ -21,7 +21,7 @@ FONTS = [
 APP_CSS = (
     ".mini.floating{position:fixed;inset:0;height:auto;z-index:10}"
     ".mini button{padding:6px 16px;font-size:.78rem;margin-top:4px}"
-    ".top{flex-wrap:wrap}"
+    ".top{flex-wrap:wrap;justify-content:flex-end}"
     ".update{position:fixed;right:24px;bottom:24px;z-index:5;display:flex;flex-wrap:wrap;gap:12px;"
     "align-items:center;max-width:calc(100vw - 48px);padding:16px 18px;border-radius:18px;"
     "background:var(--bg);color:var(--ink);border:1.5px solid var(--accent);"
@@ -47,10 +47,15 @@ def write(name, text):
 
 
 def replace_once(text, old, new):
-    """Remplace un repère, qui doit être présent exactement une fois."""
+    """Replaces a marker, which must be present exactly once."""
     if text.count(old) != 1:
-        sys.exit(f"Repère absent ou en double : {old}")
+        sys.exit(f"Missing or duplicate marker: {old}")
     return text.replace(old, new)
+
+
+def inline_scripts(page):
+    """Puts the content of the files loaded with <script src="…"> inside the element."""
+    return re.sub(r'<script src="([^"]+)">', lambda match: f"<script>\n{read(match[1])}", page)
 
 
 def font_css(fonts):
@@ -67,8 +72,9 @@ def font_css(fonts):
 def main():
     fonts = font_css(pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_FONTS)
 
-    # Les polices sont intégrées : l'application ne contacte aucun serveur.
+    # Fonts are embedded: the pages never contact a server.
     page = re.sub(r"<link\b[^>]*fonts\.g(?:oogleapis|static)\.com[^>]*>\s*", "", read("source.html"))
+    page = inline_scripts(page)
     page = replace_once(page, "</style>", fonts + APP_CSS + "</style>")
     page = replace_once(page, "/* @overlay_host */", read("overlay_host.js"))
     page = replace_once(page, "<!-- @pip_host -->", f"<script>\n{read('pip_host.js')}</script>")
@@ -78,7 +84,8 @@ def main():
     page = replace_once(page, "<!-- @about_host -->", about + script)
     write("index.html", page)
 
-    write("overlay.html", replace_once(read("overlay_template.html"), "/*FONTS*/", fonts))
+    overlay = inline_scripts(read("overlay_template.html"))
+    write("overlay.html", replace_once(overlay, "/*FONTS*/", fonts))
 
 
 if __name__ == "__main__":

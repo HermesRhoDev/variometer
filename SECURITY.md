@@ -1,16 +1,16 @@
-# Sécurité
+# Security
 
-## Signaler une faille
+## Reporting a vulnerability
 
-Ne publiez pas la faille dans une *issue*, visible de tous. Utilisez le [signalement privé](https://github.com/HermesRhoDev/variometer/security/advisories/new), en indiquant la version concernée et comment reproduire le problème.
+Do not post a vulnerability in an issue, which everyone can see. Use [private reporting](https://github.com/HermesRhoDev/variometer/security/advisories/new), and mention the version concerned and how to reproduce the problem.
 
-## Versions suivies
+## Supported versions
 
-Seule la [dernière version](https://github.com/HermesRhoDev/variometer/releases/latest) reçoit des corrections.
+Only the [latest version](https://github.com/HermesRhoDev/variometer/releases/latest) receives fixes.
 
-## Télécharger sans risque
+## Downloading safely
 
-L'application n'est distribuée que sur la page des versions de ce dépôt. Pour vérifier un exe, comparez son empreinte avec celle affichée à côté du fichier sur cette page :
+The app is only distributed on the releases page of this repository. To check an exe, compare its digest with the one shown next to the file on that page:
 
 ```powershell
 Get-FileHash .\variometre.exe

@@ -1,4 +1,4 @@
-// Mini-fenêtre (application Windows uniquement) : remplace le PiP du navigateur.
+// Mini window (Windows app only): replaces the PiP of the browser.
 (function () {
   if (!window.ipc) return;
   var mini = document.getElementById("mini"),
@@ -6,7 +6,7 @@
     app = document.querySelector(".app"),
     back = document.createElement("button"),
     on = false;
-  back.textContent = "Agrandir";
+  I18N.set(back, "pip.expand");
   mini.appendChild(back);
 
   function set(v) {
@@ -19,7 +19,7 @@
     window.ipc.postMessage(v ? "pip:on" : "pip:off");
   }
 
-  // En phase de capture, pour passer avant le PiP du navigateur.
+  // In the capture phase, to run before the PiP of the browser.
   document.addEventListener(
     "click",
     function (e) {

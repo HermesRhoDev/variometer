@@ -1,5 +1,5 @@
-// Overlay (application Windows uniquement).
-// make.py insère ce fichier dans le script de source.html, dont il utilise les variables.
+// Overlay (Windows app only).
+// make.py inserts this file into the script of source.html, whose variables it uses.
 if (window.ipc) {
   (function () {
     var locked = false,
@@ -16,7 +16,7 @@ if (window.ipc) {
       } catch (e) {}
     }
 
-    // Envoie la mesure en cours à l’overlay, au plus toutes les 25 ms sauf si force est vrai.
+    // Sends the current reading to the overlay, at most every 25 ms unless force is true.
     overlay.send = function (force) {
       var now = performance.now();
       if (!overlay.active || (!force && now - last < 25)) return;
@@ -41,18 +41,18 @@ if (window.ipc) {
 
     var toggleBtn = document.createElement("button");
     toggleBtn.className = "sec";
-    toggleBtn.textContent = "Overlay";
+    I18N.set(toggleBtn, "overlay.open");
     pipBtn.parentNode.insertBefore(toggleBtn, pipBtn);
 
     var box = document.createElement("div");
     box.className = "fld";
     box.innerHTML =
-      '<span class="l">Overlay</span>' +
-      '<label class="chk"><input id="ovlock" type="checkbox">Verrouillé : les clics passent à travers</label>' +
-      '<label class="fld">Opacité du fond<input id="ovalpha" type="range" min="20" max="100"></label>' +
-      '<p class="help">Alt+Maj+O : afficher ou masquer.<br>Alt+Maj+L : verrouiller ou déverrouiller.<br>' +
-      "Pour un jeu, choisissez le mode « plein écran fenêtré ».</p>" +
-      '<div id="ovwarn" class="help" hidden>Raccourcis indisponibles : ils sont déjà pris par un autre programme.</div>';
+      '<span class="l" data-i18n="overlay.label"></span>' +
+      '<label class="chk"><input id="ovlock" type="checkbox"><span data-i18n="overlay.locked"></span></label>' +
+      '<label class="fld"><span data-i18n="overlay.opacity"></span><input id="ovalpha" type="range" min="20" max="100"></label>' +
+      '<div class="help"><div data-i18n="overlay.helpToggle"></div><div data-i18n="overlay.helpLock"></div>' +
+      '<div data-i18n="overlay.helpGame"></div></div>' +
+      '<div id="ovwarn" class="help" data-i18n="overlay.noHotkeys" hidden></div>';
     var side = document.querySelector(".side");
     side.insertBefore(box, side.firstChild);
 
@@ -73,14 +73,14 @@ if (window.ipc) {
       overlay.send(true);
     });
 
-    // Appelée par l’application à chaque changement d’état de l’overlay.
+    // Called by the app whenever the state of the overlay changes.
     window.vvOverlayState = function (shown, isLocked, hotkeysOk) {
       var wasShown = overlay.active;
       overlay.active = shown;
       lockBox.checked = isLocked;
       $("ovwarn").hidden = hotkeysOk;
       save("vv-ov-lock", isLocked ? "1" : "0");
-      toggleBtn.textContent = shown ? "Fermer l’overlay" : "Overlay";
+      I18N.set(toggleBtn, shown ? "overlay.close" : "overlay.open");
       if (shown === wasShown) return;
       if (running) next();
       else if (shown && !starting) start();
@@ -90,6 +90,7 @@ if (window.ipc) {
     setInterval(function () {
       if (!running) overlay.send(true);
     }, 250);
+    I18N.translateAll();
     window.ipc.postMessage("ov:ready:" + (locked ? 1 : 0));
   })();
 }

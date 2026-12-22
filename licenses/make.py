@@ -1,6 +1,6 @@
-"""Génère assets/licenses.txt : les licences de tout ce que contient l'exe.
+"""Builds assets/licenses.txt: the licenses of everything the exe contains.
 
-Utilisation : python licenses/make.py (après cargo fetch et npm ci)
+Usage: python licenses/make.py (after cargo fetch and npm ci)
 """
 
 import json
@@ -13,20 +13,20 @@ ROOT = HERE.parent
 FONTS = ROOT / "node_modules" / "@fontsource-variable"
 PREFIXES = ("LICEN", "COPYING", "NOTICE", "UNLICENSE")
 
-# Licences absentes des paquets, copiées à la main dans ce dossier.
+# Licenses missing from the packages, copied by hand into this folder.
 MISSING = {"webview2-com": "webview2-com.txt", "webview2-com-sys": "webview2-com.txt"}
 OTHERS = {
-    "Variomètre vocal (GPL-3.0-only)": ROOT / "LICENSE",
-    "Bibliothèque standard de Rust (MIT OR Apache-2.0)": HERE / "rust-std.txt",
+    "Vocal Variometer (GPL-3.0-only)": ROOT / "LICENSE",
+    "Rust standard library (MIT OR Apache-2.0)": HERE / "rust-std.txt",
     "Microsoft WebView2 SDK": HERE / "webview2-sdk.txt",
-    "Police Bricolage Grotesque (OFL-1.1)": FONTS / "bricolage-grotesque" / "LICENSE",
-    "Police Instrument Sans (OFL-1.1)": FONTS / "instrument-sans" / "LICENSE",
-    "Police JetBrains Mono (OFL-1.1)": FONTS / "jetbrains-mono" / "LICENSE",
+    "Bricolage Grotesque font (OFL-1.1)": FONTS / "bricolage-grotesque" / "LICENSE",
+    "Instrument Sans font (OFL-1.1)": FONTS / "instrument-sans" / "LICENSE",
+    "JetBrains Mono font (OFL-1.1)": FONTS / "jetbrains-mono" / "LICENSE",
 }
 
 
 def linked_packages():
-    """Paquets présents dans l'exe Windows : ni outils de compilation, ni macros."""
+    """Packages present in the Windows exe: no build tools, no macros."""
     command = "cargo metadata --locked --format-version 1 --filter-platform x86_64-pc-windows-msvc"
     data = json.loads(subprocess.check_output(command.split(), cwd=ROOT))
     packages = {p["id"]: p for p in data["packages"]}
@@ -51,12 +51,12 @@ def license_files(package):
     if not found and package["name"] in MISSING:
         found = [HERE / MISSING[package["name"]]]
     if not found:
-        sys.exit(f"Licence introuvable pour {package['name']} : ajoutez-la dans licenses/")
+        sys.exit(f"No license found for {package['name']}: add it to licenses/")
     return found
 
 
 def main():
-    texts = {}  # texte sans mise en page -> (texte, composants)
+    texts = {}  # text without layout -> (text, components)
 
     def add(name, file):
         text = file.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n").strip("\n")

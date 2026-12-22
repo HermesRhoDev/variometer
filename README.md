@@ -1,44 +1,48 @@
-# Variomètre vocal
+# Vocal Variometer
 
-Application Windows qui écoute votre micro et affiche en direct la note que vous chantez, sa fréquence et sa justesse. Un overlay peut rester affiché par-dessus un jeu ou une autre application.
+Windows app that listens to your microphone and shows, live, the note you are singing, its frequency and how accurate it is. An overlay can stay on top of a game or any other application.
 
-![Fenêtre principale](docs/images/fenetre.png)
+**[⬇ Download for Windows](https://github.com/HermesRhoDev/variometer/releases/latest/download/variometre.exe)** · [All versions](https://github.com/HermesRhoDev/variometer/releases) · Available in English and French
 
-## Démarrage rapide
+![Main window](docs/images/window.png)
 
-1. Téléchargez `variometre.exe` depuis la [dernière version](https://github.com/HermesRhoDev/variometer/releases/latest) et lancez-le.
-2. Cliquez sur **Activer le micro**, puis chantez.
-3. Si rien ne s'affiche, baissez le **seuil de détection**.
-4. Appuyez sur **Alt + Maj + O** pour afficher l'overlay.
+## Quick start
 
-L'application a besoin de *Microsoft Edge WebView2 Runtime*. S'il manque, un message le signale au démarrage.
+1. Download and run `variometre.exe`. There is nothing to install.
+2. Click **Turn on microphone**, then sing.
+3. If nothing shows up, lower the **detection threshold**.
+4. Press **Alt + Shift + O** to show the overlay.
 
-## Raccourcis
+Windows may show “Windows protected your PC” on first launch, because the exe is not signed. Click **More info**, then **Run anyway**.
 
-| Raccourci | Action | Où |
+The app needs *Microsoft Edge WebView2 Runtime*, already present on most recent PCs. If it is missing, a message says so at startup.
+
+## Shortcuts
+
+| Shortcut | Action | Where |
 |---|---|---|
-| **Alt + Maj + O** | Afficher ou masquer l'overlay | Partout, même dans un jeu |
-| **Alt + Maj + L** | Verrouiller ou déverrouiller l'overlay | Partout, même dans un jeu |
-| **Échap** | Quitter la mini-fenêtre (mode PiP) | Quand la mini-fenêtre est active |
+| **Alt + Shift + O** | Show or hide the overlay | Everywhere, even in a game |
+| **Alt + Shift + L** | Lock or unlock the overlay | Everywhere, even in a game |
+| **Escape** | Leave the mini window (PiP mode) | When the mini window is active |
 
 ## Documentation
 
-- [Guide d'utilisation](docs/utilisation.md) : lecture de l'écran, raccourcis, toutes les options, dépannage
-- [Développement](docs/developpement.md) : compilation, organisation du code et publication d'une version
-- [Historique des versions](CHANGELOG.md)
+- [User guide](docs/usage.md): reading the screen, shortcuts, every option, troubleshooting
+- [Development](docs/development.md): building, code layout, translating, publishing a version
+- [Changelog](CHANGELOG.md)
 
-## Vie privée
+## Privacy
 
-Le son est analysé sur votre ordinateur. L'application ne l'enregistre pas et ne l'envoie nulle part.
+Sound is analyzed on your computer. The app does not record it and does not send it anywhere.
 
-Au lancement, elle demande seulement à GitHub le numéro de la dernière version. Aucune donnée sur vous ou votre voix n'est jointe, mais GitHub voit votre adresse IP, comme pour toute visite.
+At startup, the app only asks GitHub for the number of the latest version. No data about you or your voice is attached, but GitHub sees your IP address, as with any visit.
 
-## Licence
+## License
 
 Copyright © 2026 HermesRhoDev
 
-Variomètre vocal est un logiciel libre, distribué sous la [licence publique générale GNU, version 3](LICENSE) (GPL-3.0). Vous pouvez l'utiliser, le modifier et le redistribuer. Si vous en redistribuez une version, modifiée ou non, vous devez la garder sous la même licence et en fournir le code source.
+Vocal Variometer is free software, distributed under the [GNU General Public License, version 3](LICENSE) (GPL-3.0). You can use it, modify it and redistribute it. If you redistribute a version, modified or not, you must keep it under the same license and provide its source code.
 
-Il est fourni sans aucune garantie.
+It comes with no warranty.
 
-Les polices et les bibliothèques incluses gardent leur propre licence. L'application les affiche avec le bouton **Licences**, et elles sont réunies dans [`assets/licenses.txt`](assets/licenses.txt).
+The bundled fonts and libraries keep their own licenses. The app shows them with the **Licenses** button, and they are gathered in [`assets/licenses.txt`](assets/licenses.txt).

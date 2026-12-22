@@ -1,8 +1,8 @@
 [package]
 name = "variometre"
-version = "1.3.0"
+version = "1.4.0"
 edition = "2021"
-description = "Variomètre vocal"
+description = "Shows the note you sing, live, with an overlay for games"
 license = "GPL-3.0-only"
 repository = "https://github.com/HermesRhoDev/variometer"
 
@@ -19,6 +19,7 @@ ureq = { version = "3", default-features = false, features = ["native-tls"] }
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101", features = [
     "Win32_Foundation",
+    "Win32_Globalization",
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }

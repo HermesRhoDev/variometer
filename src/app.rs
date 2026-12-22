@@ -1,9 +1,10 @@
-//! Fenêtre principale et boucle d'événements.
+//! Main window and event loop.
 
 use crate::{
     command::Command,
     data_dir,
     hotkeys::Hotkeys,
+    language::Language,
     overlay::Overlay,
     pip,
     update::{self, Update},
@@ -23,7 +24,7 @@ const PAGE: &[u8] = include_bytes!("../assets/index.html");
 const ICON: &[u8] = include_bytes!("../assets/icon.rgba");
 const ICON_SIZE: u32 = 64;
 
-/// Avancement d'une mise à jour, tel qu'affiché par la page principale.
+/// Progress of an update, as shown by the main page.
 #[derive(Clone, Copy)]
 enum UpdateStep {
     Available,
@@ -42,19 +43,19 @@ impl UpdateStep {
 }
 
 struct App {
-    // La vue est déclarée avant la fenêtre pour être détruite avant elle.
+    // The view is declared before the window so that it is dropped first.
     view: WebView,
     window: Window,
     overlay: Overlay,
     hotkeys: Hotkeys,
-    /// Présent tant que la fenêtre est réduite en mini-fenêtre.
+    /// Present while the window is shrunk to the mini window.
     before_pip: Option<pip::Saved>,
     update: Option<(Update, UpdateStep)>,
     proxy: EventLoopProxy<Command>,
 }
 
 impl App {
-    /// Exécute une commande. Renvoie vrai si l'application doit s'arrêter.
+    /// Runs a command. Returns true if the app must stop.
     fn handle(&mut self, command: Command) -> bool {
         match command {
             Command::Pip(true) => self.enter_pip(),
@@ -62,10 +63,14 @@ impl App {
             Command::Measure(json) => self.overlay.show_measure(&json),
             Command::DragOverlay => self.overlay.drag(),
             Command::Ready { locked } => {
-                // Une page qui vient de se charger n'est jamais en mini-fenêtre.
+                // A page that has just loaded is never in the mini window.
                 self.leave_pip();
                 self.lock_overlay(locked);
                 self.publish_update();
+            }
+            Command::SetLanguage(language) => {
+                self.window.set_title(&window_title(language));
+                self.overlay.set_language(language);
             }
             Command::LockOverlay(locked) => self.lock_overlay(locked),
             Command::ToggleLock => self.lock_overlay(!self.overlay.is_locked()),
@@ -86,7 +91,7 @@ impl App {
         false
     }
 
-    /// Ferme la fenêtre demandée. Renvoie vrai si l'application doit s'arrêter.
+    /// Closes the given window. Returns true if the app must stop.
     fn close(&mut self, id: WindowId) -> bool {
         if id == self.overlay.id() {
             self.overlay.hide();
@@ -130,7 +135,7 @@ impl App {
         self.set_update_step(UpdateStep::Installing);
     }
 
-    /// Lance la nouvelle version. Renvoie vrai si celle-ci doit lui laisser la place.
+    /// Starts the new version. Returns true if this one must make way for it.
     fn restart(&mut self, exe: &Path) -> bool {
         self.overlay.save_position();
         self.hotkeys.release();
@@ -150,7 +155,7 @@ impl App {
 
     fn publish_update(&self) {
         if let Some((update, step)) = &self.update {
-            // Un numéro de version valide ne contient ni guillemet ni barre oblique inverse.
+            // A valid version number contains neither quotes nor backslashes.
             let _ = self.view.evaluate_script(&format!(
                 "window.vvUpdate&&vvUpdate('{}','{}','{}')",
                 step.name(),
@@ -160,7 +165,7 @@ impl App {
         }
     }
 
-    /// Met à jour les boutons et les options de la page principale.
+    /// Refreshes the buttons and options of the main page.
     fn publish_overlay_state(&self) {
         let _ = self.view.evaluate_script(&format!(
             "window.vvOverlayState&&vvOverlayState({},{},{})",
@@ -171,13 +176,17 @@ impl App {
     }
 }
 
-/// Ouvre une adresse fixée dans le programme, jamais une adresse reçue d'une page.
+fn window_title(language: Language) -> String {
+    format!("{} {}", language.app_name(), update::CURRENT)
+}
+
+/// Opens an address hard-coded in the program, never one received from a page.
 fn open_in_browser(url: &'static str) {
     #[cfg(windows)]
     {
         use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
         let url: Vec<u16> = url.encode_utf16().chain(Some(0)).collect();
-        // SAFETY : l'adresse finit par un zéro et vit jusqu'à la fin de l'appel.
+        // SAFETY: the address is zero-terminated and outlives the call.
         unsafe {
             ShellExecuteW(
                 std::ptr::null_mut(),
@@ -193,9 +202,9 @@ fn open_in_browser(url: &'static str) {
     let _ = url;
 }
 
-/// Cherche une mise à jour sans retarder le démarrage. Hors ligne, il ne se passe rien.
+/// Looks for an update without delaying startup. Offline, nothing happens.
 fn look_for_update(proxy: EventLoopProxy<Command>) {
-    // Un programme en cours de développement ne doit pas se remplacer.
+    // A program under development must not replace itself.
     if cfg!(debug_assertions) {
         return;
     }
@@ -210,7 +219,7 @@ fn look_for_update(proxy: EventLoopProxy<Command>) {
 fn build_window(target: &EventLoopWindowTarget<Command>) -> Result<Window> {
     let icon = Icon::from_rgba(ICON.to_vec(), ICON_SIZE, ICON_SIZE)?;
     Ok(WindowBuilder::new()
-        .with_title(format!("Variomètre vocal {}", update::CURRENT))
+        .with_title(window_title(Language::system()))
         .with_window_icon(Some(icon))
         .with_inner_size(LogicalSize::new(1200.0, 700.0))
         .with_min_inner_size(pip::MIN_SIZE)
@@ -218,7 +227,7 @@ fn build_window(target: &EventLoopWindowTarget<Command>) -> Result<Window> {
         .build(target)?)
 }
 
-/// Lance l'application. Ne rend la main qu'en cas d'erreur au démarrage.
+/// Runs the app. Only returns if startup fails.
 pub fn run() -> Result<()> {
     let event_loop = EventLoopBuilder::<Command>::with_user_event().build();
     let proxy = event_loop.create_proxy();

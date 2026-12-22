@@ -6,6 +6,7 @@
 - [Options](#options)
 - [Overlay ou mode PiP ?](#overlay-ou-mode-pip-)
 - [Ce qui est conservé](#ce-qui-est-conservé)
+- [Licences](#licences)
 - [Mises à jour](#mises-à-jour)
 - [Dépannage](#dépannage)
 
@@ -65,7 +66,7 @@ Dans un jeu, choisissez le mode d'affichage « plein écran fenêtré ». En ple
 
 ### Entrée micro
 
-Choisit le micro à écouter. La liste complète apparaît après la première activation du micro. Changer de micro pendant l'écoute la relance aussitôt.
+Choisit le micro à écouter. La liste complète apparaît après la première activation du micro. Changer de micro pendant l'écoute la relance aussitôt. Si le micro choisi est débranché au démarrage de l'écoute, l'application utilise le micro par défaut et le signale.
 
 ### Seuil de détection
 
@@ -113,11 +114,15 @@ Un changement de note, de durée ou de volume s'entend à partir de la note suiv
 
 ## Ce qui est conservé
 
-D'un lancement à l'autre, l'application retient le **thème**, le **verrouillage**, l'**opacité** et la **position** de l'overlay, dans `%LOCALAPPDATA%\Variometre`.
+D'un lancement à l'autre, l'application retient tous vos réglages dans `%LOCALAPPDATA%\Variometre` : le thème, les options du panneau de gauche et la position de l'overlay.
 
-Les autres réglages (micro, seuil, diapason, notation, note de référence) reviennent à leur valeur par défaut à chaque lancement.
+L'écoute et la note de référence ne redémarrent pas toutes seules au lancement.
 
 Pour tout réinitialiser, fermez l'application et supprimez ce dossier.
+
+## Licences
+
+Le bouton **Licences**, en bas du panneau de gauche, affiche la licence de l'application et celles des polices et des bibliothèques qu'elle contient.
 
 ## Mises à jour
 

@@ -41,4 +41,4 @@ Variomètre vocal est un logiciel libre, distribué sous la [licence publique g�
 
 Il est fourni sans aucune garantie.
 
-Les polices et les bibliothèques incluses gardent leur propre licence.
+Les polices et les bibliothèques incluses gardent leur propre licence. L'application les affiche avec le bouton **Licences**, et elles sont réunies dans [`assets/licenses.txt`](assets/licenses.txt).

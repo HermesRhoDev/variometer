@@ -80,7 +80,8 @@ impl App {
             Command::InstallUpdate => self.install_update(),
             Command::UpdateFailed => self.set_update_step(UpdateStep::Failed),
             Command::UpdateInstalled(exe) => return self.restart(&exe),
-            Command::OpenReleasePage => open_release_page(),
+            Command::OpenReleasePage => open_in_browser(update::RELEASE_PAGE),
+            Command::OpenSourcePage => open_in_browser(env!("CARGO_PKG_REPOSITORY")),
         }
         false
     }
@@ -170,12 +171,13 @@ impl App {
     }
 }
 
-fn open_release_page() {
+/// Ouvre une adresse fixée dans le programme, jamais une adresse reçue d'une page.
+fn open_in_browser(url: &'static str) {
     #[cfg(windows)]
     {
         use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
-        let url: Vec<u16> = update::RELEASE_PAGE.encode_utf16().chain(Some(0)).collect();
-        // SAFETY : l'adresse est constante, finit par un zéro et vit jusqu'à la fin de l'appel.
+        let url: Vec<u16> = url.encode_utf16().chain(Some(0)).collect();
+        // SAFETY : l'adresse finit par un zéro et vit jusqu'à la fin de l'appel.
         unsafe {
             ShellExecuteW(
                 std::ptr::null_mut(),
@@ -187,6 +189,8 @@ fn open_release_page() {
             );
         }
     }
+    #[cfg(not(windows))]
+    let _ = url;
 }
 
 /// Cherche une mise à jour sans retarder le démarrage. Hors ligne, il ne se passe rien.

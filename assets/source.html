@@ -593,6 +593,8 @@
           rhi = 72,
           state = { n: "–", hz: "— Hz", c: 0, col: "#888" };
         var vcv, vvid, vtimer;
+        // Micro choisi par l’utilisateur, même s’il est débranché en ce moment.
+        var wanted = { id: "", label: "" };
         var tsel = $("tsel"),
           tdur = $("tdur"),
           tint = $("tint"),
@@ -968,6 +970,7 @@
               dev.appendChild(o);
             });
             dev.value = cur;
+            if (dev.selectedIndex < 0) dev.value = "";
           } catch (e) {}
         }
         function micError(e) {
@@ -998,6 +1001,40 @@
           buf = new Float32Array(2048);
           src.connect(analyser);
         }
+        // Si le micro choisi manque, écoute le micro par défaut plutôt que d’échouer.
+        async function openMic(audio) {
+          var media = navigator.mediaDevices,
+            target = wanted,
+            option = dev.options[dev.selectedIndex];
+          try {
+            return await media.getUserMedia({ audio: audio });
+          } catch (e) {
+            var missing = e && (e.name === "OverconstrainedError" || e.name === "NotFoundError");
+            if (!missing || !audio.deviceId) throw e;
+          }
+          delete audio.deviceId;
+          var byDefault = await media.getUserMedia({ audio: audio });
+          // L’identifiant d’un micro peut changer d’un lancement à l’autre, pas son nom.
+          // Les noms ne sont lisibles qu’une fois un micro ouvert.
+          try {
+            var same = (await media.enumerateDevices()).find(function (d) {
+              return d.kind === "audioinput" && d.label && d.label === target.label;
+            });
+            if (!same) return byDefault;
+            audio.deviceId = { exact: same.deviceId };
+            var found = await media.getUserMedia({ audio: audio });
+            release(byDefault);
+            // Sauf si un autre micro vient d’être choisi entre-temps.
+            if (wanted === target) {
+              target.id = option.value = same.deviceId;
+              saveSettings();
+            }
+            return found;
+          } catch (e) {
+            delete audio.deviceId;
+            return byDefault;
+          }
+        }
         async function start() {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             msg.textContent = window.ipc
@@ -1012,7 +1049,7 @@
           var a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
           if (dev.value) a.deviceId = { exact: dev.value };
           try {
-            opened = await navigator.mediaDevices.getUserMedia({ audio: a });
+            opened = await openMic(a);
             if (id !== session) {
               release(opened);
               return;
@@ -1039,7 +1076,11 @@
           lastFrame = performance.now();
           dot.classList.add("on");
           btn.textContent = "Arrêter le micro";
-          msg.textContent = "Écoute en cours";
+          var fallback = dev.value && !a.deviceId;
+          if (fallback) dev.value = "";
+          msg.textContent = fallback
+            ? "Micro choisi introuvable : écoute du micro par défaut"
+            : "Écoute en cours";
           listDevices();
           loop();
         }
@@ -1143,6 +1184,8 @@
           running ? stop() : start();
         });
         dev.addEventListener("change", function () {
+          wanted = { id: dev.value, label: dev.value && dev.options[dev.selectedIndex].text };
+          saveSettings();
           if (running || starting) {
             stop();
             start();
@@ -1192,6 +1235,53 @@
         mq.addEventListener("change", function () {
           applyTheme();
         });
+
+        // Réglages conservés d’un lancement à l’autre.
+        var KEPT = [sel, sens, a4in, tsel, tdur, tint, tvol, tlisten];
+        function saveSettings() {
+          var s = { mic: wanted };
+          KEPT.forEach(function (el) {
+            s[el.id] = el.type === "checkbox" ? el.checked : el.value;
+          });
+          try {
+            localStorage.setItem("vv-settings", JSON.stringify(s));
+          } catch (e) {}
+        }
+        // Une valeur absente ou invalide laisse le réglage par défaut.
+        function restore(el, v) {
+          if (el.type === "checkbox") {
+            if (typeof v === "boolean") el.checked = v;
+          } else if (typeof v !== "string" || v === "") return;
+          else if (el.options) {
+            for (var i = 0; i < el.options.length; i++)
+              if (el.options[i].value === v) el.selectedIndex = i;
+          } else if (+v >= +el.min && +v <= +el.max) el.value = v;
+        }
+        function loadSettings() {
+          var s = null;
+          try {
+            s = JSON.parse(localStorage.getItem("vv-settings"));
+          } catch (e) {}
+          if (!s || typeof s !== "object") return;
+          KEPT.forEach(function (el) {
+            restore(el, s[el.id]);
+          });
+          fillNotes();
+          A4 = +a4in.value;
+          if (!s.mic || typeof s.mic.id !== "string" || !s.mic.id) return;
+          // La liste des micros n’est connue qu’après la première écoute.
+          wanted = { id: s.mic.id, label: String(s.mic.label || "Micro enregistré") };
+          var o = document.createElement("option");
+          o.value = wanted.id;
+          o.textContent = wanted.label;
+          dev.appendChild(o);
+          dev.value = wanted.id;
+        }
+        loadSettings();
+        KEPT.forEach(function (el) {
+          el.addEventListener("change", saveSettings);
+        });
+
         setSens();
         idle();
         applyTheme();
@@ -1200,5 +1290,6 @@
     </script>
     <!-- @pip_host -->
     <!-- @update_host -->
+    <!-- @about_host -->
   </body>
 </html>

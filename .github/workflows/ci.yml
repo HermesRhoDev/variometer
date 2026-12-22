@@ -7,6 +7,7 @@ on:
     # Chaque lundi, pour repérer les nouvelles failles des dépendances.
     - cron: "17 5 * * 1"
 
+# Lecture seule par défaut : seule la publication peut écrire.
 permissions:
   contents: read
 
@@ -14,7 +15,9 @@ jobs:
   rust:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
@@ -35,7 +38,7 @@ jobs:
           # Une erreur au démarrage ouvre une boîte de dialogue, sans numéro de version.
           if ($app.MainWindowTitle -notmatch 'vocal \d') { throw "Fenêtre principale absente" }
           Stop-Process $app
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: variometre-windows-x64
           path: target/release/variometre.exe
@@ -44,18 +47,22 @@ jobs:
   dependances:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: cargo install cargo-audit --locked
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: cargo install cargo-audit --version 0.23.0 --locked
       - run: cargo audit
 
   interface:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run check-format
       - name: Pages générées à jour
         run: npm run build && git diff --exit-code
@@ -73,8 +80,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: variometre-windows-x64
       - name: Publier si la version est nouvelle

@@ -88,7 +88,7 @@ npm run format
 
 1. Changez `version` dans `Cargo.toml`, puis lancez `cargo check` pour mettre à jour `Cargo.lock`.
 2. Décrivez les changements dans `CHANGELOG.md`, sous un titre `## <version>`.
-3. Envoyez le tout sur `main`.
+3. Intégrez le tout à `main`, par une *pull request* si la branche est protégée.
 
 Si tous les contrôles passent, GitHub crée l'étiquette `v<version>` et publie l'exe avec ces notes. Les utilisateurs se le voient proposer à leur prochain lancement. Sans changement de numéro, rien n'est publié.
 
@@ -103,6 +103,8 @@ La recherche de mise à jour est désactivée avec `cargo run` et ne fonctionne 
 - `is_local` (`src/webview.rs`) n'accepte que les pages intégrées.
 - La politique `CSP` du même fichier interdit tout accès réseau aux pages. Un nouveau contenu externe serait bloqué.
 - Une mise à jour n'est installée que si elle vient des versions de ce dépôt, en HTTPS, et si son empreinte SHA-256 est celle annoncée par GitHub. L'exe n'est pas signé : protégez votre compte GitHub par une double authentification.
+- Les actions GitHub sont figées sur un commit précis, et seule la publication a le droit d'écrire. Dependabot propose leurs mises à jour.
+- Relisez toute *pull request* avant de l'accepter, surtout si elle touche `.github/`, `build.rs`, `assets/make.py` ou les dépendances : une fois sur `main`, ce code produit l'exe des utilisateurs.
 - Seule la page principale a accès au micro. Toute autre autorisation est refusée.
 
 ## Changer les raccourcis

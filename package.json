@@ -1,6 +1,7 @@
 {
   "name": "variometre-interface",
   "private": true,
+  "license": "GPL-3.0-only",
   "description": "Outils de l'interface : polices, mise en forme et tests",
   "scripts": {
     "build": "python assets/make.py",

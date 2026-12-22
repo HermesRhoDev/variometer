@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Overlay</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:transparent;color:#EEF1F8;font-family:'Instrument Sans','Segoe UI',sans-serif}
+#card{position:relative;width:100%;height:100%;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;background:rgba(11,15,23,.82);border:2px solid transparent}
+body.move #card{border:2px dashed #FF6A45;cursor:move}
+.head{display:flex;align-items:flex-end;justify-content:space-between;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#note{font-family:'Bricolage Grotesque','Segoe UI',sans-serif;font-weight:800;font-size:58px;line-height:.9;letter-spacing:-.04em}
+#oct{font-family:'JetBrains Mono',monospace;font-size:18px;opacity:.7;margin-left:4px}
+.num{text-align:right;font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+#hz{font-size:18px;font-weight:500}#cents{font-size:13px;color:#8E9AB4}
+.held #note,.held .num{opacity:.45}
+.bar{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.16);flex:none}
+.bar b{position:absolute;left:42%;width:16%;top:0;bottom:0;background:rgba(255,106,69,.35)}
+#needle{position:absolute;top:-3px;bottom:-3px;width:5px;border-radius:3px;left:calc(50% - 2px);background:#EEF1F8}
+.graph{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#tools{position:absolute;left:8px;right:8px;bottom:8px;display:none;align-items:center;gap:6px;background:#182036;border-radius:10px;padding:5px 6px 5px 10px;font-size:11px}
+body.move #tools{display:flex}
+#tools span{margin-right:auto}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:5px 10px;background:#FF6A45;color:#0B0F17;cursor:pointer}
+button#close{background:rgba(255,255,255,.14);color:#EEF1F8}
+</style></head>
+<body class="move">
+<div id="card">
+  <div class="head"><div><span id="note">–</span><span id="oct"></span></div><div class="num"><div id="hz">— Hz</div><div id="cents">Micro arrêté</div></div></div>
+  <div class="bar"><b></b><i id="needle"></i></div>
+  <div class="graph"><canvas id="g"></canvas></div>
+  <div id="tools"><span>Glissez pour placer</span><button id="lock" title="Alt+Maj+L">Verrouiller</button><button id="close" aria-label="Fermer l’overlay">✕</button></div>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var cv=$("g"),ctx=cv.getContext("2d"),pts=[],SPAN=6000,lo=55,hi=71;
+  function send(m){if(window.ipc)window.ipc.postMessage(m)}
+  window.setLocked=function(v){document.body.classList.toggle("move",!v)};
+  $("card").addEventListener("mousedown",function(e){if(e.button===0&&document.body.classList.contains("move")&&!e.target.closest("button"))send("ov:drag")});
+  $("lock").addEventListener("click",function(){send("ov:lock:1")});
+  $("close").addEventListener("click",function(){send("ov:toggle")});
+  window.push=function(d){
+    var now=performance.now(),card=$("card");
+    card.style.background="rgba(11,15,23,"+d.a+")";
+    if(!d.run){
+      pts=[];$("note").textContent="–";$("note").style.color="";$("oct").textContent="";$("hz").textContent="— Hz";$("cents").textContent="Micro arrêté";
+      $("needle").style.left="calc(50% - 2px)";card.classList.remove("held");draw(d,now);return;
+    }
+    pts.push([now,d.f?d.m:null]);while(pts.length&&now-pts[0][0]>SPAN)pts.shift();
+    if(d.f){
+      var ac=Math.abs(d.c),col=ac<=8?"#FF6A45":"#EEF1F8";
+      card.classList.remove("held");$("note").textContent=d.n;$("note").style.color=col;$("oct").textContent=d.o;
+      $("hz").textContent=d.f.toFixed(1)+" Hz";$("cents").textContent=(d.c>0?"+":"")+d.c+" cents";
+      $("needle").style.left="calc("+(50+Math.max(-50,Math.min(50,d.c)))+"% - 2px)";$("needle").style.background=col;
+    }else{
+      card.classList.add("held");
+      if($("note").textContent==="–")$("cents").textContent="En attente";
+    }
+    draw(d,now);
+  };
+  function draw(d,now){
+    var r=cv.getBoundingClientRect(),k=window.devicePixelRatio||1,w=Math.round(r.width*k),h=Math.round(r.height*k);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    ctx.clearRect(0,0,w,h);
+    var v=pts.map(function(p){return p[1]}).filter(function(m){return m!==null});
+    if(d.t!==null)v.push(d.t);
+    if(v.length){
+      var a=Math.floor(Math.min.apply(null,v))-2,b=Math.ceil(Math.max.apply(null,v))+2;
+      if(b-a<9){a=Math.floor((a+b)/2-4.5);b=a+9}
+      lo+=(a-lo)*.12;hi+=(b-hi)*.12;
+    }
+    var pad=30*k,Y=function(m){return h-(m-lo)/(hi-lo)*h};
+    ctx.font="500 "+(10*k)+"px 'JetBrains Mono',monospace";ctx.textBaseline="middle";ctx.lineWidth=k;
+    for(var m=Math.ceil(lo);m<=Math.floor(hi);m++){
+      var ix=((m%12)+12)%12;if([1,3,6,8,10].indexOf(ix)>-1)continue;
+      var y=Y(m);if(y<5*k||y>h-5*k)continue;
+      ctx.strokeStyle="rgba(255,255,255,.14)";ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w,y);ctx.stroke();
+      ctx.fillStyle="#8E9AB4";ctx.fillText(d.names[ix],0,y);
+    }
+    if(d.t!==null){ctx.setLineDash([6*k,5*k]);ctx.strokeStyle="#EEF1F8";ctx.beginPath();ctx.moveTo(pad,Y(d.t));ctx.lineTo(w,Y(d.t));ctx.stroke();ctx.setLineDash([])}
+    ctx.strokeStyle="#FF6A45";ctx.lineWidth=2.5*k;ctx.lineJoin="round";ctx.lineCap="round";ctx.beginPath();
+    var on=false,lx=0,ly=0;
+    pts.forEach(function(p){
+      if(p[1]===null){on=false;return}
+      var x=pad+(1-(now-p[0])/SPAN)*(w-pad-5*k),y=Y(p[1]);
+      if(on)ctx.lineTo(x,y);else ctx.moveTo(x,y);on=true;lx=x;ly=y;
+    });
+    ctx.stroke();
+    if(on){ctx.fillStyle="#FF6A45";ctx.beginPath();ctx.arc(lx,ly,4*k,0,7);ctx.fill()}
+  }
+})();
+</script>
+</body></html>

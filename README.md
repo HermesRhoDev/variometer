@@ -32,3 +32,13 @@ L'application a besoin de *Microsoft Edge WebView2 Runtime*. S'il manque, un mes
 Le son est analysé sur votre ordinateur. L'application ne l'enregistre pas et ne l'envoie nulle part.
 
 Au lancement, elle demande seulement à GitHub le numéro de la dernière version. Aucune donnée sur vous ou votre voix n'est jointe, mais GitHub voit votre adresse IP, comme pour toute visite.
+
+## Licence
+
+Copyright © 2026 HermesRhoDev
+
+Variomètre vocal est un logiciel libre, distribué sous la [licence publique générale GNU, version 3](LICENSE) (GPL-3.0). Vous pouvez l'utiliser, le modifier et le redistribuer. Si vous en redistribuez une version, modifiée ou non, vous devez la garder sous la même licence et en fournir le code source.
+
+Il est fourni sans aucune garantie.
+
+Les polices et les bibliothèques incluses gardent leur propre licence.

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Overlay</title>
@@ -148,17 +148,26 @@
         <div><span id="note">–</span><span id="oct"></span></div>
         <div class="num">
           <div id="hz">— Hz</div>
-          <div id="cents">Micro arrêté</div>
+          <div id="cents" data-i18n="mic.off"></div>
         </div>
       </div>
       <div class="bar"><b></b><i id="needle"></i></div>
       <div class="graph"><canvas id="g"></canvas></div>
       <div id="tools">
-        <span>Glissez pour placer</span><button id="lock" title="Alt+Maj+L">Verrouiller</button
-        ><button id="close" aria-label="Fermer l’overlay">✕</button>
+        <span data-i18n="overlay.drag"></span
+        ><button
+          id="lock"
+          data-i18n="overlay.lock"
+          data-i18n-attr="title:overlay.lockShortcut"
+        ></button
+        ><button id="close" data-i18n-attr="aria-label:overlay.close">✕</button>
       </div>
     </div>
+    <script src="locales/en.js"></script>
+    <script src="locales/fr.js"></script>
+    <script src="i18n.js"></script>
     <script>
+      I18N.translateAll();
       (function () {
         var $ = function (i) {
           return document.getElementById(i);
@@ -199,7 +208,7 @@
             $("note").style.color = "";
             $("oct").textContent = "";
             $("hz").textContent = "— Hz";
-            $("cents").textContent = "Micro arrêté";
+            I18N.set($("cents"), "mic.off");
             $("needle").style.left = "calc(50% - 2px)";
             card.classList.remove("held");
             draw(d, now);
@@ -215,12 +224,12 @@
             $("note").style.color = col;
             $("oct").textContent = d.o;
             $("hz").textContent = d.f.toFixed(1) + " Hz";
-            $("cents").textContent = (d.c > 0 ? "+" : "") + d.c + " cents";
+            I18N.setRaw($("cents"), (d.c > 0 ? "+" : "") + d.c + " cents");
             $("needle").style.left = "calc(" + (50 + Math.max(-50, Math.min(50, d.c))) + "% - 2px)";
             $("needle").style.background = col;
           } else {
             card.classList.add("held");
-            if ($("note").textContent === "–") $("cents").textContent = "En attente";
+            if ($("note").textContent === "–") I18N.set($("cents"), "overlay.waiting");
           }
           draw(d, now);
         };

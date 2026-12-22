@@ -1,4 +1,4 @@
-//! Mini-fenêtre toujours au premier plan.
+//! Mini window that always stays on top.
 
 use tao::{
     dpi::{LogicalSize, PhysicalPosition, PhysicalSize},
@@ -7,10 +7,10 @@ use tao::{
 
 pub const MIN_SIZE: LogicalSize<f64> = LogicalSize::new(800.0, 560.0);
 const PIP_SIZE: LogicalSize<f64> = LogicalSize::new(300.0, 230.0);
-/// Distance entre le coin de la mini-fenêtre et le coin bas droit de l'écran.
+/// Distance from the corner of the mini window to the bottom right corner of the screen.
 const PIP_OFFSET: (f64, f64) = (330.0, 340.0);
 
-/// Taille et position de la fenêtre avant le passage en mini-fenêtre.
+/// Size and position of the window before it became the mini window.
 pub struct Saved {
     size: PhysicalSize<u32>,
     pos: Option<PhysicalPosition<i32>>,
@@ -19,7 +19,7 @@ pub struct Saved {
 
 pub fn enter(window: &Window) -> Saved {
     let maximized = window.is_maximized();
-    // À faire avant de lire la taille, sinon celle de la fenêtre maximisée serait retenue.
+    // Must come before reading the size, otherwise the maximized size would be saved.
     window.set_maximized(false);
     let saved = Saved {
         size: window.inner_size(),

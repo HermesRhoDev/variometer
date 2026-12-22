@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Overlay</title>
@@ -148,17 +148,313 @@
         <div><span id="note">–</span><span id="oct"></span></div>
         <div class="num">
           <div id="hz">— Hz</div>
-          <div id="cents">Micro arrêté</div>
+          <div id="cents" data-i18n="mic.off"></div>
         </div>
       </div>
       <div class="bar"><b></b><i id="needle"></i></div>
       <div class="graph"><canvas id="g"></canvas></div>
       <div id="tools">
-        <span>Glissez pour placer</span><button id="lock" title="Alt+Maj+L">Verrouiller</button
-        ><button id="close" aria-label="Fermer l’overlay">✕</button>
+        <span data-i18n="overlay.drag"></span
+        ><button
+          id="lock"
+          data-i18n="overlay.lock"
+          data-i18n-attr="title:overlay.lockShortcut"
+        ></button
+        ><button id="close" data-i18n-attr="aria-label:overlay.close">✕</button>
       </div>
     </div>
     <script>
+// English. Also used when a text is missing in another language.
+var LOCALES = window.LOCALES || {};
+LOCALES.en = {
+  name: "English",
+  // Default note names: "en" for C D E, "fr" for Do Ré Mi.
+  notation: "en",
+  messages: {
+    "app.name": "Vocal Variometer",
+    "language.label": "Language",
+    "theme.light": "☀ Light mode",
+    "theme.dark": "☾ Dark mode",
+
+    "mic.start": "Turn on microphone",
+    "mic.stop": "Turn off microphone",
+    "mic.off": "Microphone off",
+    "mic.listening": "Listening",
+    "mic.unplugged": "Microphone disconnected.",
+    "mic.fallback": "Selected microphone not found: using the default one",
+    "mic.none": "No microphone found.",
+    "mic.busy": "Microphone in use by another application.",
+    "mic.gone": "This microphone is no longer available.",
+    "mic.denied": "Microphone denied ({error}). Allow it for this site.",
+    "mic.deniedWindows":
+      "Microphone denied ({error}). Check Windows Settings > Privacy > Microphone.",
+    "mic.unavailable": "Microphone unavailable.",
+    "mic.unavailableBrowser": "Microphone unavailable here: open the file in Brave or Chrome.",
+    "mic.label": "Microphone input",
+    "mic.default": "Default microphone",
+    "mic.saved": "Saved microphone",
+    "mic.numbered": "Microphone {number}",
+
+    "threshold.label": "Detection threshold",
+    "threshold.help":
+      "The bar shows the input volume. The note appears when it goes past the vertical mark.",
+    "tuning.label": "Tuning (A4, in Hz)",
+    "notation.label": "Note names",
+
+    "tone.label": "Reference note",
+    "tone.note": "Note to play",
+    "tone.duration": "Length (s)",
+    "tone.interval": "Every (s)",
+    "tone.volume": "Volume",
+    "tone.listen": "Detect my voice while it plays",
+    "tone.start": "Play the note",
+    "tone.stop": "Stop the note",
+    "tone.playing": "Now playing: {note} ({hz} Hz)",
+    "tone.next": "Next note in {seconds} s",
+    "tone.help":
+      "With speakers, turn detection off: the microphone would hear the note. Headphones avoid the problem.",
+
+    "gauge.label": "Pitch accuracy",
+    "graph.label": "Pitch history",
+
+    "pip.open": "PiP mode",
+    "pip.close": "Close PiP",
+    "pip.expand": "Expand",
+    "pip.help":
+      "PiP mode opens a small floating window that stays on top while you work on something else.",
+    "pip.unsupported": "PiP mode is not supported by this browser.",
+    "pip.failed": "Could not open PiP.",
+
+    "overlay.label": "Overlay",
+    "overlay.open": "Overlay",
+    "overlay.close": "Close overlay",
+    "overlay.locked": "Locked: clicks go through",
+    "overlay.opacity": "Background opacity",
+    "overlay.helpToggle": "Alt+Shift+O: show or hide.",
+    "overlay.helpLock": "Alt+Shift+L: lock or unlock.",
+    "overlay.helpGame": "In a game, use the “borderless windowed” display mode.",
+    "overlay.noHotkeys": "Shortcuts unavailable: another program already uses them.",
+    "overlay.waiting": "Waiting",
+    "overlay.drag": "Drag to move",
+    "overlay.lock": "Lock",
+    "overlay.lockShortcut": "Alt+Shift+L",
+
+    "update.available": "Version {version} is available (you have {current}).",
+    "update.installing": "Installing version {version}… The app will restart.",
+    "update.failed": "The update failed.",
+    "update.install": "Update",
+    "update.retry": "Try again",
+    "update.notes": "What’s new",
+    "update.manual": "Download manually",
+    "update.later": "Later",
+
+    "about.label": "Licenses",
+    "about.text":
+      "Vocal Variometer, © 2026 HermesRhoDev, is free software under the GNU GPL version 3, with no warranty. Its source code is public. It contains the following components:",
+    "about.source": "View source code",
+    "about.close": "Close",
+  },
+};
+</script>
+    <script>
+// French.
+var LOCALES = window.LOCALES || {};
+LOCALES.fr = {
+  name: "Français",
+  notation: "fr",
+  messages: {
+    "app.name": "Variomètre vocal",
+    "language.label": "Langue",
+    "theme.light": "☀ Mode clair",
+    "theme.dark": "☾ Mode sombre",
+
+    "mic.start": "Activer le micro",
+    "mic.stop": "Arrêter le micro",
+    "mic.off": "Micro arrêté",
+    "mic.listening": "Écoute en cours",
+    "mic.unplugged": "Micro déconnecté.",
+    "mic.fallback": "Micro choisi introuvable : écoute du micro par défaut",
+    "mic.none": "Aucun micro détecté.",
+    "mic.busy": "Micro utilisé par une autre application.",
+    "mic.gone": "Ce micro n’est plus disponible.",
+    "mic.denied": "Micro refusé ({error}). Autorisez-le pour ce site.",
+    "mic.deniedWindows":
+      "Micro refusé ({error}). Vérifiez Paramètres Windows > Confidentialité > Microphone.",
+    "mic.unavailable": "Micro indisponible.",
+    "mic.unavailableBrowser": "Micro indisponible ici : ouvrez le fichier dans Brave ou Chrome.",
+    "mic.label": "Entrée micro",
+    "mic.default": "Micro par défaut",
+    "mic.saved": "Micro enregistré",
+    "mic.numbered": "Micro {number}",
+
+    "threshold.label": "Seuil de détection",
+    "threshold.help":
+      "La barre montre le volume capté. La note s’affiche quand elle dépasse le trait vertical.",
+    "tuning.label": "Diapason (La4, en Hz)",
+    "notation.label": "Notation",
+
+    "tone.label": "Note de référence",
+    "tone.note": "Note à jouer",
+    "tone.duration": "Durée (s)",
+    "tone.interval": "Toutes les (s)",
+    "tone.volume": "Volume",
+    "tone.listen": "Détecter ma voix pendant la note",
+    "tone.start": "Lancer la note",
+    "tone.stop": "Arrêter la note",
+    "tone.playing": "Note en cours : {note} ({hz} Hz)",
+    "tone.next": "Prochaine note dans {seconds} s",
+    "tone.help":
+      "Avec des haut-parleurs, décochez la détection : le micro entendrait la note jouée. Un casque évite le problème.",
+
+    "gauge.label": "Justesse",
+    "graph.label": "Historique de la hauteur",
+
+    "pip.open": "Mode PiP",
+    "pip.close": "Fermer le PiP",
+    "pip.expand": "Agrandir",
+    "pip.help":
+      "Le mode PiP ouvre une petite fenêtre flottante qui reste au premier plan pendant que vous travaillez ailleurs.",
+    "pip.unsupported": "Le mode PiP n’est pas pris en charge par ce navigateur.",
+    "pip.failed": "Impossible d’ouvrir le PiP.",
+
+    "overlay.label": "Overlay",
+    "overlay.open": "Overlay",
+    "overlay.close": "Fermer l’overlay",
+    "overlay.locked": "Verrouillé : les clics passent à travers",
+    "overlay.opacity": "Opacité du fond",
+    "overlay.helpToggle": "Alt+Maj+O : afficher ou masquer.",
+    "overlay.helpLock": "Alt+Maj+L : verrouiller ou déverrouiller.",
+    "overlay.helpGame": "Pour un jeu, choisissez le mode « plein écran fenêtré ».",
+    "overlay.noHotkeys": "Raccourcis indisponibles : ils sont déjà pris par un autre programme.",
+    "overlay.waiting": "En attente",
+    "overlay.drag": "Glissez pour placer",
+    "overlay.lock": "Verrouiller",
+    "overlay.lockShortcut": "Alt+Maj+L",
+
+    "update.available": "La version {version} est disponible (vous avez la {current}).",
+    "update.installing": "Installation de la version {version}… L’application va redémarrer.",
+    "update.failed": "La mise à jour a échoué.",
+    "update.install": "Mettre à jour",
+    "update.retry": "Réessayer",
+    "update.notes": "Voir les nouveautés",
+    "update.manual": "Télécharger à la main",
+    "update.later": "Plus tard",
+
+    "about.label": "Licences",
+    "about.text":
+      "Variomètre vocal, © 2026 HermesRhoDev, est un logiciel libre sous licence GNU GPL version 3, fourni sans aucune garantie. Son code source est public. Il contient les éléments suivants :",
+    "about.source": "Voir le code source",
+    "about.close": "Fermer",
+  },
+};
+</script>
+    <script>
+// Translations shared by the main page and the overlay.
+//
+// Each file in locales/ registers one language in LOCALES. Elements name their text with
+// data-i18n="key", and their attributes with data-i18n-attr="attribute:key;…". Text set from
+// a script goes through I18N.set, so that it follows a later change of language.
+var I18N = (function () {
+  var STORAGE_KEY = "vv-language",
+    FALLBACK = "en",
+    current = FALLBACK,
+    listeners = [];
+
+  function has(code) {
+    return Object.prototype.hasOwnProperty.call(LOCALES, code);
+  }
+
+  // Saved choice first, then the first system language we support.
+  function detect() {
+    var wanted = [];
+    try {
+      wanted.push(localStorage.getItem(STORAGE_KEY));
+    } catch (e) {}
+    wanted = wanted.concat(navigator.languages || [navigator.language]);
+    for (var i = 0; i < wanted.length; i++) {
+      var code = String(wanted[i]).slice(0, 2).toLowerCase();
+      if (has(code)) return code;
+    }
+    return FALLBACK;
+  }
+
+  // Text for a key, with {name} replaced by params.name.
+  function t(key, params) {
+    var text = LOCALES[current].messages[key] || LOCALES[FALLBACK].messages[key] || key;
+    return text.replace(/\{(\w+)\}/g, function (match, name) {
+      return params && name in params ? params[name] : match;
+    });
+  }
+
+  function translate(el) {
+    if (el.dataset.i18n)
+      el.textContent = t(el.dataset.i18n, JSON.parse(el.dataset.i18nParams || "null"));
+    (el.dataset.i18nAttr || "").split(";").forEach(function (pair) {
+      var at = pair.indexOf(":");
+      if (at > 0) el.setAttribute(pair.slice(0, at).trim(), t(pair.slice(at + 1).trim()));
+    });
+  }
+
+  function translateAll() {
+    document.documentElement.lang = current;
+    document.querySelectorAll("[data-i18n],[data-i18n-attr]").forEach(translate);
+  }
+
+  // Shows a translated text in an element.
+  function set(el, key, params) {
+    el.dataset.i18n = key;
+    if (params) el.dataset.i18nParams = JSON.stringify(params);
+    else delete el.dataset.i18nParams;
+    translate(el);
+  }
+
+  // Shows a text that does not depend on the language.
+  function setRaw(el, text) {
+    delete el.dataset.i18n;
+    delete el.dataset.i18nParams;
+    el.textContent = text;
+  }
+
+  function use(code) {
+    if (!has(code)) return;
+    current = code;
+    translateAll();
+    listeners.forEach(function (listener) {
+      listener(code);
+    });
+  }
+
+  // Changes the language and remembers it.
+  function choose(code) {
+    try {
+      localStorage.setItem(STORAGE_KEY, code);
+    } catch (e) {}
+    use(code);
+  }
+
+  // Calls the listener now, then after each change of language.
+  function onChange(listener) {
+    listeners.push(listener);
+    listener(current);
+  }
+
+  current = detect();
+  return {
+    t: t,
+    set: set,
+    setRaw: setRaw,
+    use: use,
+    choose: choose,
+    onChange: onChange,
+    translateAll: translateAll,
+    locale: function () {
+      return LOCALES[current];
+    },
+  };
+})();
+</script>
+    <script>
+      I18N.translateAll();
       (function () {
         var $ = function (i) {
           return document.getElementById(i);
@@ -199,7 +495,7 @@
             $("note").style.color = "";
             $("oct").textContent = "";
             $("hz").textContent = "— Hz";
-            $("cents").textContent = "Micro arrêté";
+            I18N.set($("cents"), "mic.off");
             $("needle").style.left = "calc(50% - 2px)";
             card.classList.remove("held");
             draw(d, now);
@@ -215,12 +511,12 @@
             $("note").style.color = col;
             $("oct").textContent = d.o;
             $("hz").textContent = d.f.toFixed(1) + " Hz";
-            $("cents").textContent = (d.c > 0 ? "+" : "") + d.c + " cents";
+            I18N.setRaw($("cents"), (d.c > 0 ? "+" : "") + d.c + " cents");
             $("needle").style.left = "calc(" + (50 + Math.max(-50, Math.min(50, d.c))) + "% - 2px)";
             $("needle").style.background = col;
           } else {
             card.classList.add("held");
-            if ($("note").textContent === "–") $("cents").textContent = "En attente";
+            if ($("note").textContent === "–") I18N.set($("cents"), "overlay.waiting");
           }
           draw(d, now);
         };

@@ -2,12 +2,12 @@
   "name": "variometre-interface",
   "private": true,
   "license": "GPL-3.0-only",
-  "description": "Outils de l'interface : polices, mise en forme et tests",
+  "description": "Interface tooling: fonts, formatting and tests",
   "scripts": {
     "licenses": "python licenses/make.py",
     "build": "python assets/make.py",
-    "format": "prettier --write assets/source.html assets/overlay_template.html assets/about.html assets/*.js tests",
-    "check-format": "prettier --check assets/source.html assets/overlay_template.html assets/about.html assets/*.js tests",
+    "format": "prettier --write assets/source.html assets/overlay_template.html assets/about.html assets/*.js assets/locales tests",
+    "check-format": "prettier --check assets/source.html assets/overlay_template.html assets/about.html assets/*.js assets/locales tests",
     "test": "node --test tests/interface.test.js"
   },
   "prettier": {

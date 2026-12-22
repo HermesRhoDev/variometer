@@ -1,5 +1,5 @@
 ========================================================================
-Variomètre vocal (GPL-3.0-only)
+Vocal Variometer (GPL-3.0-only)
 ========================================================================
 
                     GNU GENERAL PUBLIC LICENSE
@@ -678,7 +678,7 @@ Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
 ========================================================================
-Bibliothèque standard de Rust (MIT OR Apache-2.0)
+Rust standard library (MIT OR Apache-2.0)
 ========================================================================
 
 Copyright (c) The Rust Project Contributors
@@ -740,7 +740,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
-Police Bricolage Grotesque (OFL-1.1)
+Bricolage Grotesque font (OFL-1.1)
 ========================================================================
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
@@ -838,7 +838,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
-Police Instrument Sans (OFL-1.1)
+Instrument Sans font (OFL-1.1)
 ========================================================================
 
 Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
@@ -936,7 +936,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ========================================================================
-Police JetBrains Mono (OFL-1.1)
+JetBrains Mono font (OFL-1.1)
 ========================================================================
 
 Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)

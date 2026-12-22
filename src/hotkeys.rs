@@ -1,4 +1,4 @@
-//! Raccourcis globaux, actifs même quand un jeu a le clavier.
+//! Global shortcuts, active even when a game has the keyboard.
 
 use crate::command::Command;
 use global_hotkey::{
@@ -10,9 +10,9 @@ use tao::event_loop::EventLoopProxy;
 const MODIFIERS: Modifiers = Modifiers::ALT.union(Modifiers::SHIFT);
 
 pub struct Hotkeys {
-    /// Les raccourcis restent enregistrés tant que le gestionnaire existe.
+    /// The shortcuts stay registered as long as the manager exists.
     manager: Option<GlobalHotKeyManager>,
-    /// Faux si au moins un raccourci est déjà pris par un autre programme.
+    /// False if another program already uses at least one shortcut.
     pub available: bool,
 }
 
@@ -29,7 +29,7 @@ impl Hotkeys {
             ),
         ];
         let manager = GlobalHotKeyManager::new().ok();
-        // Tous les raccourcis sont essayés, même si l'un d'eux est refusé.
+        // Every shortcut is tried, even if one is refused.
         let registered = manager.as_ref().map_or(0, |m| {
             bindings
                 .iter()
@@ -49,7 +49,7 @@ impl Hotkeys {
         Self { manager, available }
     }
 
-    /// Libère les raccourcis, pour qu'une nouvelle instance puisse les prendre.
+    /// Releases the shortcuts, so that a new instance can take them.
     pub fn release(&mut self) {
         self.manager = None;
     }

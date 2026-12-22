@@ -1,31 +1,33 @@
-//! Variomètre vocal : fenêtre Windows native (`WebView2`) autour de l'interface.
+//! Vocal Variometer: native Windows window (`WebView2`) around the interface.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
 mod command;
 mod hotkeys;
+mod language;
 mod overlay;
 mod pip;
 mod update;
 mod webview;
 
+use language::Language;
 use std::{error::Error, path::PathBuf};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
-/// Dossier des réglages conservés d'un lancement à l'autre.
+/// Folder of the settings kept between launches.
 fn data_dir() -> Option<PathBuf> {
     std::env::var_os("LOCALAPPDATA").map(|dir| PathBuf::from(dir).join("Variometre"))
 }
 
-/// Sans console, une erreur au démarrage doit s'afficher dans une boîte de dialogue.
-fn show_error(text: &str) {
+/// Without a console, a startup error must be shown in a dialog box.
+fn show_error(title: &str, text: &str) {
     #[cfg(windows)]
     {
         use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
         let wide = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
-        let (text, title) = (wide(text), wide("Variomètre vocal"));
-        // SAFETY : les deux chaînes finissent par un zéro et vivent jusqu'à la fin de l'appel.
+        let (text, title) = (wide(text), wide(title));
+        // SAFETY: both strings are zero-terminated and outlive the call.
         unsafe {
             MessageBoxW(
                 std::ptr::null_mut(),
@@ -36,13 +38,12 @@ fn show_error(text: &str) {
         }
     }
     #[cfg(not(windows))]
-    eprintln!("{text}");
+    eprintln!("{title}: {text}");
 }
 
 fn main() {
     if let Err(e) = app::run() {
-        show_error(&format!(
-            "Impossible de démarrer : {e}\n\nVérifiez que « Microsoft Edge WebView2 Runtime » est installé."
-        ));
+        let language = Language::system();
+        show_error(language.app_name(), &language.startup_error(&*e));
     }
 }

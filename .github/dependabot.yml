@@ -1,5 +1,5 @@
-# Propose chaque semaine les mises à jour des dépendances, regroupées.
-# Le délai évite d'adopter une version piégée, souvent repérée en quelques jours.
+# Suggests dependency updates every week, grouped.
+# The delay avoids adopting a compromised version, often spotted within a few days.
 version: 2
 updates:
   - package-ecosystem: cargo

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -9,7 +9,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap"
     />
-    <title>Variomètre vocal</title>
+    <title data-i18n="app.name"></title>
     <style>
       :root {
         box-sizing: border-box;
@@ -139,6 +139,27 @@
       .side button.sec {
         color: var(--on);
         box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      .lang {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 999px;
+        box-shadow: inset 0 0 0 1.5px var(--mute2);
+      }
+      .lang button {
+        padding: 7px 12px;
+        background: transparent;
+        color: var(--mute2);
+        font-family: var(--f-mono);
+        font-size: 0.78rem;
+      }
+      .lang button:hover {
+        color: var(--ink);
+      }
+      .lang button[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
       }
       button:focus-visible,
       select:focus-visible,
@@ -406,70 +427,68 @@
     <div class="app">
       <header class="top">
         <span class="dot" id="dot"></span>
-        <h1>Variomètre vocal</h1>
-        <span id="msg">Micro arrêté</span>
-        <button id="theme" class="sec">Thème</button>
-        <button id="pip" class="sec">Mode PiP</button>
-        <button id="toggle">Activer le micro</button>
+        <h1 data-i18n="app.name"></h1>
+        <span id="msg" data-i18n="mic.off"></span>
+        <div id="lang" class="lang" role="group" data-i18n-attr="aria-label:language.label"></div>
+        <button id="theme" class="sec"></button>
+        <button id="pip" class="sec" data-i18n="pip.open"></button>
+        <button id="toggle" data-i18n="mic.start"></button>
       </header>
 
       <aside class="side">
         <div class="fld">
-          <label class="l" for="dev">Entrée micro</label>
+          <label class="l" for="dev" data-i18n="mic.label"></label>
           <select id="dev">
-            <option value="">Micro par défaut</option>
+            <option value="" data-i18n="mic.default"></option>
           </select>
         </div>
         <div class="fld">
-          <label class="l" for="sens">Seuil de détection <span id="sensVal"></span></label>
+          <label class="l" for="sens"
+            ><span data-i18n="threshold.label"></span> <span id="sensVal"></span
+          ></label>
           <div class="bar">
             <div id="lvl"></div>
             <div id="mark"></div>
           </div>
           <input id="sens" type="range" min="-60" max="-15" step="1" value="-38" />
-          <p class="help">
-            La barre montre le volume capté. La note s’affiche quand elle dépasse le trait vertical.
-          </p>
+          <p class="help" data-i18n="threshold.help"></p>
         </div>
         <div class="fld">
-          <label class="l" for="a4">Diapason (La4, en Hz)</label>
+          <label class="l" for="a4" data-i18n="tuning.label"></label>
           <input id="a4" type="number" min="400" max="480" step="1" value="440" />
         </div>
         <div class="fld">
-          <label class="l" for="notation">Notation</label>
+          <label class="l" for="notation" data-i18n="notation.label"></label>
           <select id="notation">
             <option value="fr">Do Ré Mi</option>
             <option value="en">C D E</option>
           </select>
         </div>
         <div class="fld">
-          <span class="l">Note de référence</span>
-          <select id="tsel" aria-label="Note à jouer"></select>
+          <span class="l" data-i18n="tone.label"></span>
+          <select id="tsel" data-i18n-attr="aria-label:tone.note"></select>
           <div class="row2">
             <label class="fld"
-              >Durée (s)<input id="tdur" type="number" min="1" max="60" value="3"
+              ><span data-i18n="tone.duration"></span
+              ><input id="tdur" type="number" min="1" max="60" value="3"
             /></label>
             <label class="fld"
-              >Toutes les (s)<input id="tint" type="number" min="2" max="300" value="10"
+              ><span data-i18n="tone.interval"></span
+              ><input id="tint" type="number" min="2" max="300" value="10"
             /></label>
           </div>
           <label class="fld"
-            >Volume<input id="tvol" type="range" min="0" max="100" value="40"
+            ><span data-i18n="tone.volume"></span
+            ><input id="tvol" type="range" min="0" max="100" value="40"
           /></label>
           <label class="chk"
-            ><input id="tlisten" type="checkbox" checked />Détecter ma voix pendant la note</label
-          >
-          <button id="tbtn" class="sec">Lancer la note</button>
+            ><input id="tlisten" type="checkbox" checked /><span data-i18n="tone.listen"></span
+          ></label>
+          <button id="tbtn" class="sec" data-i18n="tone.start"></button>
           <div id="tinfo"></div>
-          <p class="help">
-            Avec des haut-parleurs, décochez la détection : le micro entendrait la note jouée. Un
-            casque évite le problème.
-          </p>
+          <p class="help" data-i18n="tone.help"></p>
         </div>
-        <p class="help">
-          Le mode PiP ouvre une petite fenêtre flottante qui reste au premier plan pendant que vous
-          travaillez ailleurs.
-        </p>
+        <p class="help" data-i18n="pip.help"></p>
       </aside>
 
       <main class="main">
@@ -479,7 +498,7 @@
           <div class="hzrow"><b id="hz">—</b> Hz</div>
         </section>
         <section class="card gcard">
-          <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Justesse">
+          <svg id="gauge" viewBox="0 0 300 180" role="img" data-i18n-attr="aria-label:gauge.label">
             <path
               d="M30 150A120 120 0 0 1 270 150"
               fill="none"
@@ -519,7 +538,7 @@
           <div id="cents">&nbsp;</div>
         </section>
         <section class="card hist">
-          <canvas id="graph" aria-label="Historique de la hauteur"></canvas>
+          <canvas id="graph" data-i18n-attr="aria-label:graph.label"></canvas>
         </section>
       </main>
     </div>
@@ -533,6 +552,9 @@
       </div>
     </div>
 
+    <script src="locales/en.js"></script>
+    <script src="locales/fr.js"></script>
+    <script src="i18n.js"></script>
     <script>
       (function () {
         var NAMES = {
@@ -582,7 +604,7 @@
           session = 0,
           token = 0,
           pipWin = null;
-        // Historique : { t: instant en ms, f: fréquence, 0 si aucune note }.
+        // History: { t: time in ms, f: frequency, 0 when no note is detected }.
         var hist = [],
           histStart = 0,
           SPAN = 7000,
@@ -593,7 +615,7 @@
           rhi = 72,
           state = { n: "–", hz: "— Hz", c: 0, col: "#888" };
         var vcv, vvid, vtimer;
-        // Micro choisi par l’utilisateur, même s’il est débranché en ce moment.
+        // Microphone chosen by the user, even if it is unplugged right now.
         var wanted = { id: "", label: "" };
         var tsel = $("tsel"),
           tdur = $("tdur"),
@@ -606,10 +628,10 @@
           tTimer = null,
           tNext = 0,
           tone = null;
-        // L’application Windows remplace ces valeurs (voir overlay_host.js).
+        // The Windows app replaces these values (see overlay_host.js).
         var overlay = { active: false, send: function () {} };
 
-        // Valeur d’un champ numérique, ramenée dans ses bornes.
+        // Value of a number field, clamped to its bounds.
         function num(el) {
           var v = el.value === "" ? NaN : +el.value;
           if (!isFinite(v)) v = +el.defaultValue;
@@ -620,14 +642,14 @@
             el.value = num(el);
           });
         }
-        // Fréquence d’une note MIDI, et inversement.
+        // Frequency of a MIDI note, and the other way round.
         function toHz(m) {
           return A4 * Math.pow(2, (m - 69) / 12);
         }
         function toMidi(f) {
           return 69 + 12 * Math.log2(f / A4);
         }
-        // Coefficient « par image à 60 Hz » adapté au temps réellement écoulé.
+        // Turns a “per frame at 60 Hz” factor into one for the time actually elapsed.
         function decay(perFrame, dt) {
           return Math.pow(perFrame, dt / (1000 / 60));
         }
@@ -664,7 +686,7 @@
           };
           return Math.max(d + 0.3, num(tint)) * 1000;
         }
-        // Coupe la note en cours avec un court fondu, pour éviter un claquement.
+        // Stops the current note with a short fade, to avoid a click.
         function silence() {
           if (!tone) return;
           var t = tctx.currentTime,
@@ -686,24 +708,26 @@
             clearTimeout(tTimer);
             tTimer = null;
             silence();
-            tbtn.textContent = "Lancer la note";
-            tinfo.textContent = "";
+            I18N.set(tbtn, "tone.start");
+            I18N.setRaw(tinfo, "");
             return;
           }
           tctx = tctx || new (window.AudioContext || window.webkitAudioContext)();
           tctx.resume();
-          tbtn.textContent = "Arrêter la note";
+          I18N.set(tbtn, "tone.stop");
           cycle();
         });
         setInterval(function () {
           if (!tTimer) return;
-          tinfo.textContent = tone
-            ? "Note en cours : " +
-              tsel.options[tsel.selectedIndex].text +
-              " (" +
-              toHz(+tsel.value).toFixed(1) +
-              " Hz)"
-            : "Prochaine note dans " + Math.max(0, Math.ceil((tNext - Date.now()) / 1000)) + " s";
+          if (tone)
+            I18N.set(tinfo, "tone.playing", {
+              note: tsel.options[tsel.selectedIndex].text,
+              hz: toHz(+tsel.value).toFixed(1),
+            });
+          else
+            I18N.set(tinfo, "tone.next", {
+              seconds: Math.max(0, Math.ceil((tNext - Date.now()) / 1000)),
+            });
         }, 250);
         clampOnChange(tdur);
         clampOnChange(tint);
@@ -819,7 +843,7 @@
           while (now - hist[0].t > SPAN) hist.shift();
         }
 
-        // dt : temps écoulé depuis l’image précédente, en ms.
+        // dt: time elapsed since the previous frame, in ms.
         function draw(dt) {
           var r = cv.getBoundingClientRect(),
             d = window.devicePixelRatio || 1,
@@ -897,7 +921,7 @@
               on = false;
               continue;
             }
-            var xx = pad + ((hist[i].t - origin) / SPAN) * (w - pad),
+            var xx = pad + ((hist[i].t - origin) / SPAN) * (w - pad - 6 * d),
               yy = Y(toMidi(hist[i].f));
             if (!on) {
               ctx.moveTo(xx, yy);
@@ -960,32 +984,30 @@
           try {
             var ds = await navigator.mediaDevices.enumerateDevices(),
               cur = dev.value;
-            dev.innerHTML = '<option value="">Micro par défaut</option>';
+            dev.length = 1;
             ds.filter(function (x) {
               return x.kind === "audioinput" && x.deviceId && x.deviceId !== "default";
             }).forEach(function (x, i) {
               var o = document.createElement("option");
               o.value = x.deviceId;
-              o.textContent = x.label || "Micro " + (i + 1);
+              if (x.label) o.textContent = x.label;
+              else I18N.set(o, "mic.numbered", { number: i + 1 });
               dev.appendChild(o);
             });
             dev.value = cur;
             if (dev.selectedIndex < 0) dev.value = "";
           } catch (e) {}
         }
-        function micError(e) {
-          var n = (e && e.name) || "erreur";
-          if (n === "NotFoundError") return "Aucun micro détecté.";
-          if (n === "NotReadableError") return "Micro utilisé par une autre application.";
-          if (n === "OverconstrainedError") return "Ce micro n’est plus disponible.";
-          return (
-            "Micro refusé (" +
-            n +
-            "). " +
-            (window.ipc
-              ? "Vérifiez Paramètres Windows > Confidentialité > Microphone."
-              : "Autorisez-le pour ce site.")
-          );
+        function showMicError(e) {
+          var name = (e && e.name) || "Error",
+            known = {
+              NotFoundError: "mic.none",
+              NotReadableError: "mic.busy",
+              OverconstrainedError: "mic.gone",
+            };
+          I18N.set(msg, known[name] || (window.ipc ? "mic.deniedWindows" : "mic.denied"), {
+            error: name,
+          });
         }
         function release(s) {
           s.getTracks().forEach(function (t) {
@@ -993,7 +1015,7 @@
           });
         }
         function listen(s) {
-          // À 48 kHz, la mesure couvre toute la plage de voix quel que soit le réglage de Windows.
+          // At 48 kHz, detection covers the whole vocal range whatever the Windows audio settings.
           audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
           var src = audioCtx.createMediaStreamSource(s);
           analyser = audioCtx.createAnalyser();
@@ -1001,7 +1023,7 @@
           buf = new Float32Array(2048);
           src.connect(analyser);
         }
-        // Si le micro choisi manque, écoute le micro par défaut plutôt que d’échouer.
+        // If the chosen microphone is missing, uses the default one instead of failing.
         async function openMic(audio) {
           var media = navigator.mediaDevices,
             target = wanted,
@@ -1014,8 +1036,8 @@
           }
           delete audio.deviceId;
           var byDefault = await media.getUserMedia({ audio: audio });
-          // L’identifiant d’un micro peut changer d’un lancement à l’autre, pas son nom.
-          // Les noms ne sont lisibles qu’une fois un micro ouvert.
+          // The id of a microphone may change between launches, but not its name.
+          // Names can only be read once a microphone is open.
           try {
             var same = (await media.enumerateDevices()).find(function (d) {
               return d.kind === "audioinput" && d.label && d.label === target.label;
@@ -1024,7 +1046,7 @@
             audio.deviceId = { exact: same.deviceId };
             var found = await media.getUserMedia({ audio: audio });
             release(byDefault);
-            // Sauf si un autre micro vient d’être choisi entre-temps.
+            // Unless another microphone was chosen in the meantime.
             if (wanted === target) {
               target.id = option.value = same.deviceId;
               saveSettings();
@@ -1037,12 +1059,10 @@
         }
         async function start() {
           if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            msg.textContent = window.ipc
-              ? "Micro indisponible."
-              : "Micro indisponible ici : ouvrez le fichier dans Brave ou Chrome.";
+            I18N.set(msg, window.ipc ? "mic.unavailable" : "mic.unavailableBrowser");
             return;
           }
-          // Un seul démarrage peut aboutir : tout flux obtenu par un démarrage dépassé est refermé.
+          // Only the latest start can succeed: a stream opened by an outdated one is closed.
           var id = ++session,
             opened = null;
           starting = btn.disabled = true;
@@ -1059,7 +1079,7 @@
             if (opened) release(opened);
             if (id === session) {
               starting = btn.disabled = false;
-              msg.textContent = micError(e);
+              showMicError(e);
             }
             return;
           }
@@ -1067,7 +1087,7 @@
           stream.getAudioTracks()[0].addEventListener("ended", function () {
             if (id !== session) return;
             stop();
-            msg.textContent = "Micro déconnecté.";
+            I18N.set(msg, "mic.unplugged");
           });
           starting = btn.disabled = false;
           running = true;
@@ -1075,12 +1095,10 @@
           smooth = null;
           lastFrame = performance.now();
           dot.classList.add("on");
-          btn.textContent = "Arrêter le micro";
+          I18N.set(btn, "mic.stop");
           var fallback = dev.value && !a.deviceId;
           if (fallback) dev.value = "";
-          msg.textContent = fallback
-            ? "Micro choisi introuvable : écoute du micro par défaut"
-            : "Écoute en cours";
+          I18N.set(msg, fallback ? "mic.fallback" : "mic.listening");
           listDevices();
           loop();
         }
@@ -1094,8 +1112,8 @@
           lvl.style.width = "0";
           idle();
           dot.classList.remove("on");
-          btn.textContent = "Activer le micro";
-          msg.textContent = "Micro arrêté";
+          I18N.set(btn, "mic.start");
+          I18N.set(msg, "mic.off");
           overlay.send(true);
         }
 
@@ -1134,11 +1152,11 @@
             );
             pipWin.document.body.style.margin = "0";
             pipWin.document.body.appendChild(mini);
-            pipBtn.textContent = "Fermer le PiP";
+            I18N.set(pipBtn, "pip.close");
             pipWin.addEventListener("pagehide", function () {
               $("miniHome").appendChild(mini);
               pipWin = null;
-              pipBtn.textContent = "Mode PiP";
+              I18N.set(pipBtn, "pip.open");
               if (running) next();
             });
             if (running) next();
@@ -1155,16 +1173,16 @@
             await vvid.play();
             await vvid.requestPictureInPicture();
             vtimer = setInterval(drawMini, 33);
-            pipBtn.textContent = "Fermer le PiP";
+            I18N.set(pipBtn, "pip.close");
             vvid.addEventListener(
               "leavepictureinpicture",
               function () {
                 clearInterval(vtimer);
-                pipBtn.textContent = "Mode PiP";
+                I18N.set(pipBtn, "pip.open");
               },
               { once: true },
             );
-          } else msg.textContent = "Le mode PiP n’est pas pris en charge par ce navigateur.";
+          } else I18N.set(msg, "pip.unsupported");
         }
         pipBtn.addEventListener("click", function () {
           if (pipWin) {
@@ -1176,7 +1194,7 @@
             return;
           }
           openPip().catch(function () {
-            msg.textContent = "Impossible d’ouvrir le PiP.";
+            I18N.set(msg, "pip.failed");
           });
         });
 
@@ -1193,7 +1211,7 @@
         });
         sens.addEventListener("input", setSens);
         a4in.addEventListener("input", function () {
-          // Une saisie incomplète ou hors bornes garde le dernier diapason valide.
+          // While the input is incomplete or out of bounds, keep the last valid tuning.
           if (a4in.value === "" || num(a4in) !== +a4in.value) return;
           A4 = +a4in.value;
           clearHist();
@@ -1216,7 +1234,7 @@
         }
         function applyTheme(t) {
           if (t) root.setAttribute("data-theme", t);
-          tb.textContent = isDark() ? "☀ Mode clair" : "☾ Mode sombre";
+          I18N.set(tb, isDark() ? "theme.light" : "theme.dark");
           if (pipWin)
             pipWin.document.documentElement.setAttribute("data-theme", isDark() ? "dark" : "light");
           draw(0);
@@ -1236,7 +1254,7 @@
           applyTheme();
         });
 
-        // Réglages conservés d’un lancement à l’autre.
+        // Settings kept between launches.
         var KEPT = [sel, sens, a4in, tsel, tdur, tint, tvol, tlisten];
         function saveSettings() {
           var s = { mic: wanted };
@@ -1247,7 +1265,7 @@
             localStorage.setItem("vv-settings", JSON.stringify(s));
           } catch (e) {}
         }
-        // Une valeur absente ou invalide laisse le réglage par défaut.
+        // A missing or invalid value leaves the default setting.
         function restore(el, v) {
           if (el.type === "checkbox") {
             if (typeof v === "boolean") el.checked = v;
@@ -1262,18 +1280,24 @@
           try {
             s = JSON.parse(localStorage.getItem("vv-settings"));
           } catch (e) {}
-          if (!s || typeof s !== "object") return;
+          if (!s || typeof s !== "object") {
+            // First launch: note names usual in the language of the system.
+            sel.value = I18N.locale().notation;
+            fillNotes();
+            return;
+          }
           KEPT.forEach(function (el) {
             restore(el, s[el.id]);
           });
           fillNotes();
           A4 = +a4in.value;
           if (!s.mic || typeof s.mic.id !== "string" || !s.mic.id) return;
-          // La liste des micros n’est connue qu’après la première écoute.
-          wanted = { id: s.mic.id, label: String(s.mic.label || "Micro enregistré") };
+          // The list of microphones is only known once one has been opened.
+          wanted = { id: s.mic.id, label: String(s.mic.label || "") };
           var o = document.createElement("option");
           o.value = wanted.id;
-          o.textContent = wanted.label;
+          if (wanted.label) o.textContent = wanted.label;
+          else I18N.set(o, "mic.saved");
           dev.appendChild(o);
           dev.value = wanted.id;
         }
@@ -1282,9 +1306,30 @@
           el.addEventListener("change", saveSettings);
         });
 
+        // Language selector: one button per file in locales/.
+        var langBox = $("lang");
+        Object.keys(LOCALES).forEach(function (code) {
+          var b = document.createElement("button");
+          b.textContent = code.toUpperCase();
+          b.lang = code;
+          b.title = LOCALES[code].name;
+          b.setAttribute("aria-label", LOCALES[code].name);
+          b.addEventListener("click", function () {
+            I18N.choose(code);
+          });
+          langBox.appendChild(b);
+        });
+        I18N.onChange(function (code) {
+          Array.prototype.forEach.call(langBox.children, function (b) {
+            b.setAttribute("aria-pressed", b.lang === code);
+          });
+          if (window.ipc) window.ipc.postMessage("lang:" + code);
+        });
+
         setSens();
         idle();
         applyTheme();
+        I18N.translateAll();
         /* @overlay_host */
       })();
     </script>

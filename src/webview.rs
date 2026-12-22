@@ -1,4 +1,4 @@
-//! Création des vues web et règles de sécurité communes.
+//! Creation of the web views, and the security rules they share.
 
 use crate::{command::Command, Result};
 use std::borrow::Cow;
@@ -11,22 +11,22 @@ use wry::{
     PermissionKind, PermissionResponse, WebContext, WebView, WebViewBuilder,
 };
 
-/// Aucune requête réseau : tout le contenu est intégré à la page.
+/// No network requests: all the content is embedded in the page.
 const CSP: &str = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; \
      font-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-/// Les deux vues partagent le même moteur : leurs options doivent être identiques.
-/// Les trois dernières évitent que la détection ralentisse quand la fenêtre est réduite.
+/// Both views share the same engine: their options must be identical.
+/// The last three keep detection from slowing down when the window is minimized.
 #[cfg(windows)]
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
      --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling \
      --disable-renderer-backgrounding --disable-backgrounding-occluded-windows";
 
-/// Ce qui distingue une vue de l'autre.
+/// What sets one view apart from the other.
 pub struct Page {
     pub html: &'static [u8],
     pub microphone: bool,
-    /// Vue transparente qui ne prend pas le clavier.
+    /// Transparent view that does not take the keyboard.
     pub overlay: bool,
 }
 
@@ -43,7 +43,7 @@ pub fn build(
     } = *page;
     let builder = WebViewBuilder::new_with_web_context(context)
         .with_custom_protocol("app".into(), move |_id, _request| response(html))
-        // Seules les pages intégrées peuvent être affichées : le micro ne va à aucun site externe.
+        // Only the embedded pages can be shown: no external site gets the microphone.
         .with_navigation_handler(|url| is_local(&url))
         .with_permission_handler(move |kind| match kind {
             PermissionKind::Microphone if microphone => PermissionResponse::Allow,
@@ -62,9 +62,9 @@ pub fn build(
     let builder = {
         use wry::WebViewBuilderExtWindows;
         builder
-            // Une origine https est nécessaire pour accéder au micro.
+            // An https origin is required to use the microphone.
             .with_https_scheme(true)
-            // Ni F5, ni menu « Actualiser » : recharger la page couperait l'écoute.
+            // No F5 and no “Refresh” menu: reloading the page would stop listening.
             .with_browser_accelerator_keys(false)
             .with_default_context_menus(false)
             .with_additional_browser_args(BROWSER_ARGS)
@@ -77,10 +77,10 @@ fn response(html: &'static [u8]) -> Response<Cow<'static, [u8]>> {
         .header(CONTENT_TYPE, "text/html; charset=utf-8")
         .header(CONTENT_SECURITY_POLICY, CSP)
         .body(Cow::Borrowed(html))
-        .expect("les en-têtes sont constants et valides")
+        .expect("the headers are constant and valid")
 }
 
-/// Vrai seulement pour l'hôte exact : `app.localhost.exemple.com` est refusé.
+/// True only for the exact host: `app.localhost.example.com` is rejected.
 fn is_local(url: &str) -> bool {
     ["app://localhost", "https://app.localhost"]
         .iter()
@@ -107,12 +107,12 @@ mod tests {
     #[test]
     fn rejects_other_hosts() {
         for url in [
-            "https://app.localhost.exemple.com/",
-            "https://app.localhost@exemple.com/",
+            "https://app.localhost.example.com/",
+            "https://app.localhost@example.com/",
             "https://app.localhost:8080/",
-            "app://localhost.exemple.com/",
+            "app://localhost.example.com/",
             "http://app.localhost/",
-            "https://exemple.com/https://app.localhost/",
+            "https://example.com/https://app.localhost/",
             "about:blank",
         ] {
             assert!(!is_local(url), "{url}");

@@ -1,13 +1,13 @@
-//! Commandes envoyées à la boucle principale par les pages et les raccourcis.
+//! Commands sent to the main loop by the pages and the shortcuts.
 
-use crate::update::Update;
+use crate::{language::Language, update::Update};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
-    /// Passer en mini-fenêtre (`true`) ou en sortir (`false`).
+    /// Enter (`true`) or leave (`false`) the mini window.
     Pip(bool),
-    /// La page principale vient de se charger, avec le verrouillage enregistré.
+    /// The main page has just loaded, with the saved lock state.
     Ready {
         locked: bool,
     },
@@ -15,26 +15,31 @@ pub enum Command {
     LockOverlay(bool),
     ToggleLock,
     DragOverlay,
-    /// Mesure à afficher dans l'overlay, au format JSON.
+    /// The language chosen in the main page.
+    SetLanguage(Language),
+    /// Reading to show in the overlay, as JSON.
     Measure(String),
-    /// Une version plus récente est publiée.
+    /// A newer version is published.
     UpdateFound(Update),
-    /// L'utilisateur accepte la mise à jour.
+    /// The user accepts the update.
     InstallUpdate,
-    /// La nouvelle version est en place, à ce chemin.
+    /// The new version is in place, at this path.
     UpdateInstalled(PathBuf),
     UpdateFailed,
-    /// Ouvrir la page de téléchargement dans le navigateur.
+    /// Open the download page in the browser.
     OpenReleasePage,
-    /// Ouvrir la page du code source dans le navigateur.
+    /// Open the source code page in the browser.
     OpenSourcePage,
 }
 
 impl Command {
-    /// Lit un message envoyé par une page avec `window.ipc.postMessage`.
+    /// Reads a message sent by a page with `window.ipc.postMessage`.
     pub fn parse(message: &str) -> Option<Self> {
         if let Some(json) = message.strip_prefix("ov:data:") {
             return Some(Self::Measure(json.to_owned()));
+        }
+        if let Some(code) = message.strip_prefix("lang:") {
+            return Language::from_code(code).map(Self::SetLanguage);
         }
         Some(match message {
             "pip:on" => Self::Pip(true),
@@ -55,7 +60,7 @@ impl Command {
 
 #[cfg(test)]
 mod tests {
-    use super::Command;
+    use super::{Command, Language};
 
     #[test]
     fn reads_known_messages() {
@@ -68,6 +73,8 @@ mod tests {
             ("ov:lock:1", Command::LockOverlay(true)),
             ("ov:lock:0", Command::LockOverlay(false)),
             ("ov:drag", Command::DragOverlay),
+            ("lang:en", Command::SetLanguage(Language::English)),
+            ("lang:fr", Command::SetLanguage(Language::French)),
             ("update:install", Command::InstallUpdate),
             ("update:open", Command::OpenReleasePage),
             ("source:open", Command::OpenSourcePage),
@@ -82,7 +89,7 @@ mod tests {
 
     #[test]
     fn ignores_unknown_messages() {
-        for message in ["", "ov:", "ov:lock:2", "pip:on ", "autre"] {
+        for message in ["", "ov:", "ov:lock:2", "pip:on ", "lang:xx", "other"] {
             assert_eq!(Command::parse(message), None, "{message}");
         }
     }

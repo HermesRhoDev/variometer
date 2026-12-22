@@ -1,13 +1,13 @@
-name: Vérifications
+name: Checks
 
 on:
   push:
   pull_request:
   schedule:
-    # Chaque lundi, pour repérer les nouvelles failles des dépendances.
+    # Every Monday, to spot new vulnerabilities in the dependencies.
     - cron: "17 5 * * 1"
 
-# Lecture seule par défaut : seule la publication peut écrire.
+# Read-only by default: only the release job can write.
 permissions:
   contents: read
 
@@ -22,21 +22,21 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      - name: Connexion à GitHub avec le TLS de Windows
+      - name: Connect to GitHub with the TLS of Windows
         run: cargo test --locked -- --ignored
       - run: cargo build --release --locked
-      - name: L'exe ne dépend pas de Visual C++
+      - name: The exe does not depend on Visual C++
         shell: bash
         run: "! grep -aqi vcruntime140 target/release/variometre.exe"
-      - name: L'application démarre
+      - name: The app starts
         run: |
           $app = Start-Process target/release/variometre.exe -PassThru
           Start-Sleep -Seconds 15
           $app.Refresh()
-          if ($app.HasExited) { throw "Arrêt au démarrage, code $($app.ExitCode)" }
-          "Fenêtre : $($app.MainWindowTitle)"
-          # Une erreur au démarrage ouvre une boîte de dialogue, sans numéro de version.
-          if ($app.MainWindowTitle -notmatch 'vocal \d') { throw "Fenêtre principale absente" }
+          if ($app.HasExited) { throw "Stopped at startup, code $($app.ExitCode)" }
+          "Window: $($app.MainWindowTitle)"
+          # A startup error opens a dialog box, whose title has no version number.
+          if ($app.MainWindowTitle -notmatch ' \d+\.\d+\.\d+') { throw "Main window missing" }
           Stop-Process $app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -44,6 +44,7 @@ jobs:
           path: target/release/variometre.exe
           if-no-files-found: error
 
+  # The rules protecting main require the jobs rust, dependances and interface by name.
   dependances:
     runs-on: ubuntu-latest
     steps:
@@ -64,13 +65,13 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run check-format
-      - name: Pages générées à jour
+      - name: Generated pages are up to date
         run: npm run build && git diff --exit-code
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
-  # Répète la publication sans rien publier, pour repérer un problème avant la fusion.
-  livraison:
+  # Rehearses the release without publishing, to spot a problem before merging.
+  delivery:
     needs: rust
     runs-on: ubuntu-latest
     steps:
@@ -80,19 +81,19 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: variometre-windows-x64
-      - name: Exe récupéré et version décrite dans CHANGELOG.md
+      - name: Exe retrieved and version described in CHANGELOG.md
         run: |
           file variometre.exe | grep "PE32+ executable"
           python3 .github/notes.py "$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)"
 
-  # Publie une version quand le numéro de Cargo.toml change sur main.
-  publication:
+  # Publishes a release when the version in Cargo.toml changes on main.
+  release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [rust, dependances, interface, livraison]
+    needs: [rust, dependances, interface, delivery]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency: publication
+    concurrency: release
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -102,16 +103,16 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: variometre-windows-x64
-      - name: Publier si la version est nouvelle
+      - name: Publish if the version is new
         run: |
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
           if gh release view "v$version" > /dev/null 2>&1; then
-            echo "La version $version est déjà publiée."
+            echo "Version $version is already published."
             exit 0
           fi
           python3 .github/notes.py "$version" > notes.md
           options=()
-          # Un numéro comme 1.3.0-beta.1 donne une préversion, jamais proposée aux utilisateurs.
+          # A version such as 1.3.0-beta.1 is a pre-release, never offered to users.
           [[ "$version" == *-* ]] && options+=(--prerelease)
           gh release create "v$version" variometre.exe --target "$GITHUB_SHA" \
-            --title "Variomètre vocal $version" --notes-file notes.md "${options[@]}"
+            --title "Vocal Variometer $version" --notes-file notes.md "${options[@]}"

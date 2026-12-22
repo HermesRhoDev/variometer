@@ -1,29 +1,34 @@
-# Historique des versions
+# Changelog
 
-Les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : correction (1.2.**1**), nouveauté (1.**3**.0), changement majeur (**2**.0.0).
+Version numbers follow [semantic versioning](https://semver.org): fix (1.2.**1**), new feature (1.**3**.0), major change (**2**.0.0).
+
+## 1.4.0
+
+- The app is available in English and French. It follows the language of Windows, and a selector at the top of the window changes it at any time.
+- The project documentation is now in English.
 
 ## 1.3.0
 
-- Vos réglages sont retrouvés au lancement : micro, seuil, diapason, notation et note de référence.
-- Si le micro choisi est débranché, l'application écoute le micro par défaut et le signale.
-- Un bouton « Licences » affiche celles du projet, des polices et des bibliothèques.
+- Your settings are restored at startup: microphone, threshold, tuning, note names and reference note.
+- If the chosen microphone is unplugged, the app listens to the default one and says so.
+- A “Licenses” button shows those of the project, the fonts and the libraries.
 
 ## 1.2.0
 
-- L'application cherche les nouvelles versions au lancement et propose de les installer.
-- Le numéro de version est affiché dans le titre de la fenêtre.
-- L'exe fonctionne seul, sans autre fichier ni installation de Visual C++.
+- The app looks for new versions at startup and offers to install them.
+- The version number is shown in the title of the window.
+- The exe works on its own, without any other file and without installing Visual C++.
 
 ## 1.1.1
 
-- Le micro ne reste plus ouvert après un double-clic sur « Activer le micro ».
-- Un micro débranché est signalé.
-- « Arrêter la note » coupe le son aussitôt.
-- Les notes graves sont détectées quel que soit le réglage audio de Windows.
-- La courbe avance à la même vitesse sur tous les écrans.
-- Les valeurs hors bornes sont refusées.
-- La fenêtre retrouve sa taille après le mode PiP.
+- The microphone no longer stays open after a double click on “Turn on microphone”.
+- An unplugged microphone is reported.
+- “Stop the note” silences it at once.
+- Low notes are detected whatever the Windows audio settings.
+- The graph moves at the same speed on every screen.
+- Values out of bounds are rejected.
+- The window gets its size back after PiP mode.
 
 ## 1.1.0
 
-- Première version du dépôt.
+- First version in the repository.

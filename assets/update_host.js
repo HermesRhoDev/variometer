@@ -1,4 +1,4 @@
-// Proposition de mise à jour (application Windows uniquement).
+// Update prompt (Windows app only).
 (function () {
   if (!window.ipc) return;
   var box = document.createElement("div"),
@@ -8,36 +8,32 @@
   box.hidden = true;
   box.appendChild(label);
 
-  function addButton(text, className, action) {
+  function addButton(key, className, action) {
     var b = document.createElement("button");
-    b.textContent = text;
+    I18N.set(b, key);
     b.className = className;
     b.addEventListener("click", action);
     box.appendChild(b);
     return b;
   }
-  var install = addButton("Mettre à jour", "", function () {
+  var install = addButton("update.install", "", function () {
       window.ipc.postMessage("update:install");
     }),
-    open = addButton("Voir les nouveautés", "sec", function () {
+    open = addButton("update.notes", "sec", function () {
       window.ipc.postMessage("update:open");
     }),
-    later = addButton("Plus tard", "sec", function () {
+    later = addButton("update.later", "sec", function () {
       box.hidden = true;
     });
   document.querySelector(".app").appendChild(box);
 
-  // Appelée par l’application : step vaut "available", "installing" ou "failed".
+  // Called by the app: step is "available", "installing" or "failed".
   window.vvUpdate = function (step, version, current) {
     var installing = step === "installing",
       failed = step === "failed";
-    label.textContent = installing
-      ? "Installation de la version " + version + "… L’application va redémarrer."
-      : failed
-        ? "La mise à jour a échoué."
-        : "La version " + version + " est disponible (vous avez la " + current + ").";
-    install.textContent = failed ? "Réessayer" : "Mettre à jour";
-    open.textContent = failed ? "Télécharger à la main" : "Voir les nouveautés";
+    I18N.set(label, "update." + step, { version: version, current: current });
+    I18N.set(install, failed ? "update.retry" : "update.install");
+    I18N.set(open, failed ? "update.manual" : "update.notes");
     install.hidden = open.hidden = later.hidden = installing;
     box.hidden = false;
   };

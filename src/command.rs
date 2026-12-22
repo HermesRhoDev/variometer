@@ -26,6 +26,8 @@ pub enum Command {
     UpdateFailed,
     /// Ouvrir la page de téléchargement dans le navigateur.
     OpenReleasePage,
+    /// Ouvrir la page du code source dans le navigateur.
+    OpenSourcePage,
 }
 
 impl Command {
@@ -45,6 +47,7 @@ impl Command {
             "ov:drag" => Self::DragOverlay,
             "update:install" => Self::InstallUpdate,
             "update:open" => Self::OpenReleasePage,
+            "source:open" => Self::OpenSourcePage,
             _ => return None,
         })
     }
@@ -67,6 +70,7 @@ mod tests {
             ("ov:drag", Command::DragOverlay),
             ("update:install", Command::InstallUpdate),
             ("update:open", Command::OpenReleasePage),
+            ("source:open", Command::OpenSourcePage),
             (
                 "ov:data:{\"f\":440}",
                 Command::Measure("{\"f\":440}".into()),

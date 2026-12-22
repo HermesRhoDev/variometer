@@ -29,7 +29,9 @@ Le programme se trouve ensuite dans `target/release/variometre.exe`. Les pages y
 | `assets/pip_host.js` | Mini-fenêtre côté page : **à modifier** |
 | `assets/update_host.js` | Encadré de mise à jour : **à modifier** |
 | `assets/overlay_template.html` | Page de l'overlay : **à modifier** |
-| `assets/make.py` | Génère les deux fichiers ci-dessous |
+| `assets/about.html`, `assets/about_host.js` | Fenêtre des licences : **à modifier** |
+| `licenses/` | Script qui génère `assets/licenses.txt`, et licences absentes des paquets |
+| `assets/make.py` | Génère les deux pages ci-dessous |
 | `assets/index.html`, `assets/overlay.html` | **Générés, ne pas modifier à la main** |
 | `tests/interface.test.js` | Tests de l'interface dans Chromium |
 | `app.rc`, `build.rs` | Icône du programme |
@@ -52,7 +54,7 @@ npm run build
 
 Recompilez ensuite l'application.
 
-`make.py` insère les scripts à la place des repères `@overlay_host`, `@pip_host` et `@update_host` de `source.html` : gardez-les.
+`make.py` insère les scripts à la place des repères `@overlay_host`, `@pip_host`, `@update_host` et `@about_host` de `source.html` : gardez-les.
 
 ## Vérifier
 
@@ -87,8 +89,9 @@ npm run format
 ## Publier une version
 
 1. Changez `version` dans `Cargo.toml`, puis lancez `cargo check` pour mettre à jour `Cargo.lock`.
-2. Décrivez les changements dans `CHANGELOG.md`, sous un titre `## <version>`.
-3. Intégrez le tout à `main`, par une *pull request* si la branche est protégée.
+2. Si des dépendances ont changé, lancez `npm run licenses`, puis `npm run build`.
+3. Décrivez les changements dans `CHANGELOG.md`, sous un titre `## <version>`.
+4. Intégrez le tout à `main`, par une *pull request* si la branche est protégée.
 
 Si tous les contrôles passent, GitHub crée l'étiquette `v<version>` et publie l'exe avec ces notes. Les utilisateurs se le voient proposer à leur prochain lancement. Sans changement de numéro, rien n'est publié.
 
@@ -124,6 +127,7 @@ Les pages envoient ces textes avec `window.ipc.postMessage`. `Command::parse` (`
 | `ov:drag` | Commencer à déplacer l'overlay |
 | `update:install` | Installer la mise à jour proposée |
 | `update:open` | Ouvrir la page de la version |
+| `source:open` | Ouvrir la page du code source |
 | `ov:data:{…}` | Mesure à afficher dans l'overlay |
 
 En retour, l'application appelle `vvOverlayState(affiché, verrouillé, raccourcisOk)` et `vvUpdate(étape, version, actuelle)` dans la page principale, et `push(…)` et `setLocked(…)` dans l'overlay.

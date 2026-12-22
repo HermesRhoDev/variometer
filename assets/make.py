@@ -4,6 +4,7 @@ Utilisation : python assets/make.py [dossier des polices]
 """
 
 import base64
+import html
 import pathlib
 import re
 import sys
@@ -26,6 +27,13 @@ APP_CSS = (
     "background:var(--bg);color:var(--ink);border:1.5px solid var(--accent);"
     "box-shadow:0 8px 30px rgba(0,0,0,.3)}"
     ".update[hidden]{display:none}"
+    "#about{width:min(760px,90vw);height:80vh;padding:24px;border:0;border-radius:24px;"
+    "background:var(--panel);color:var(--on)}"
+    "#about[open]{display:flex;flex-direction:column;gap:14px}#about::backdrop{background:rgba(0,0,0,.6)}"
+    "#about h2{margin:0;font-family:var(--f-disp)}#about p{margin:0;font-size:.85rem}"
+    "#about pre{flex:1;overflow:auto;margin:0;padding:14px;border-radius:12px;background:var(--field);"
+    "font-family:var(--f-mono);font-size:.7rem;white-space:pre-wrap}"
+    "#about div{display:flex;gap:12px;justify-content:flex-end}"
 )
 
 
@@ -65,6 +73,9 @@ def main():
     page = replace_once(page, "/* @overlay_host */", read("overlay_host.js"))
     page = replace_once(page, "<!-- @pip_host -->", f"<script>\n{read('pip_host.js')}</script>")
     page = replace_once(page, "<!-- @update_host -->", f"<script>\n{read('update_host.js')}</script>")
+    about = replace_once(read("about.html"), "@licenses", html.escape(read("licenses.txt"), quote=False))
+    script = f"<script>\n{read('about_host.js')}</script>"
+    page = replace_once(page, "<!-- @about_host -->", about + script)
     write("index.html", page)
 
     write("overlay.html", replace_once(read("overlay_template.html"), "/*FONTS*/", fonts))

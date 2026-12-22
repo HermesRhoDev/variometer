@@ -235,6 +235,95 @@ test("la mini-fenêtre s'ouvre et se quitte avec Échap", async () => {
   assert.deepEqual(await page.evaluate(() => sent), ["ov:ready:0", "pip:on", "pip:off"]);
 });
 
+test("retrouve les réglages au lancement suivant", async () => {
+  await page.selectOption("#notation", "en");
+  await page.selectOption("#tsel", "69");
+  await page.fill("#a4", "442");
+  await page.press("#a4", "Tab");
+  await page.fill("#sens", "-50");
+  await page.uncheck("#tlisten");
+  await page.reload();
+  assert.equal(await page.inputValue("#notation"), "en");
+  assert.equal(await page.inputValue("#tsel"), "69");
+  assert.equal(await page.inputValue("#a4"), "442");
+  assert.equal(await text("#sensVal"), "-50 dB");
+  assert.equal(await page.isChecked("#tlisten"), false);
+  // Le diapason retrouvé s'applique bien à la mesure : 442 Hz est un La juste.
+  await page.evaluate(() => (window.pitch = 442));
+  await page.click("#toggle");
+  await page.waitForFunction(() => document.querySelector("#cents").textContent === "0 cents");
+  assert.equal(await text("#note"), "A");
+});
+
+test("ignore des réglages enregistrés invalides", async () => {
+  for (const saved of [
+    "{",
+    "null",
+    "3",
+    JSON.stringify({ a4: "9999", notation: "xx", tdur: null, tsel: "2", tlisten: "non", mic: 5 }),
+  ]) {
+    await page.evaluate((s) => localStorage.setItem("vv-settings", s), saved);
+    await page.reload();
+    assert.equal(await page.inputValue("#a4"), "440");
+    assert.equal(await page.inputValue("#notation"), "fr");
+    assert.equal(await page.inputValue("#tdur"), "3");
+    assert.equal(await page.inputValue("#tsel"), "60");
+    assert.equal(await page.isChecked("#tlisten"), true);
+  }
+});
+
+test("retrouve le micro choisi, même si son identifiant a changé", async () => {
+  await page.click("#toggle");
+  await listening();
+  await page.waitForFunction(() => document.querySelector("#dev").options.length > 2);
+  await page.selectOption("#dev", { index: 2 });
+  await listening();
+  const label = await text("#dev option:checked");
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem("vv-settings"));
+    saved.mic.id = "ancien";
+    localStorage.setItem("vv-settings", JSON.stringify(saved));
+  });
+  await page.reload();
+  assert.equal(await text("#dev option:checked"), label);
+
+  await page.click("#toggle");
+  await listening();
+  const live = await page.evaluate(() =>
+    streams.map((s) => s.getTracks()[0]).filter((t) => t.readyState === "live"),
+  );
+  assert.equal(live.length, 1);
+  assert.equal(await page.evaluate(() => streams.at(-1).getTracks()[0].label), label);
+  await page.waitForFunction(() => document.querySelector("#dev").options.length > 2);
+  assert.equal(await text("#dev option:checked"), label);
+  assert.notEqual(await page.inputValue("#dev"), "ancien");
+});
+
+test("un micro choisi puis débranché est remplacé, sans être oublié", async () => {
+  await page.evaluate(() =>
+    localStorage.setItem("vv-settings", '{"mic":{"id":"absent","label":"Mon micro"}}'),
+  );
+  await page.reload();
+  assert.equal(await page.textContent("#dev option:checked"), "Mon micro");
+  await page.click("#toggle");
+  await page.waitForFunction(() => /introuvable/.test(document.querySelector("#msg").textContent));
+  assert.equal(await page.inputValue("#dev"), "");
+  await page.selectOption("#notation", "en");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("vv-settings")));
+  assert.equal(saved.mic.id, "absent");
+});
+
+test("affiche les licences", async () => {
+  await page.click("text=Licences");
+  const licenses = await text("#about pre");
+  for (const name of ["GNU GENERAL PUBLIC LICENSE", "JetBrains Mono", "WebView2 SDK", "wry "])
+    assert.ok(licenses.includes(name), name);
+  await page.click("text=Voir le code source");
+  await page.click("text=Fermer");
+  assert.equal(await page.isVisible("#about"), false);
+  assert.ok(await page.evaluate(() => sent.includes("source:open")));
+});
+
 test("propose la mise à jour, l'installe et signale un échec", async () => {
   assert.equal(await page.isVisible(".update"), false);
   await page.evaluate(() => vvUpdate("available", "2.0.0", "1.2.0"));

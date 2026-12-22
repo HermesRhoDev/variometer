@@ -1,319 +1,1203 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
-<title>Variomètre vocal</title>
-<style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#F4F2ED;--panel:#E3E6EE;--accent:#E8431F;--ok:#E8431F;--warn:#141B2D;--ink:#141B2D;--on:#141B2D;--onac:#FFFFFF;--mute:#66708A;--mute2:#5B6579;--line:rgba(20,27,45,.14);--field:rgba(255,255,255,.75);--f-ui:'Instrument Sans',system-ui,'Segoe UI',sans-serif;--f-disp:'Bricolage Grotesque','Instrument Sans',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0F17;--panel:#182036;--accent:#FF6A45;--ok:#FF6A45;--warn:#E9EEF9;--ink:#EEF1F8;--on:#EEF1F8;--onac:#0B0F17;--mute:#8E9AB4;--mute2:#8E9AB4;--line:rgba(255,255,255,.14);--field:rgba(255,255,255,.07);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0B0F17;--panel:#182036;--accent:#FF6A45;--ok:#FF6A45;--warn:#E9EEF9;--ink:#EEF1F8;--on:#EEF1F8;--onac:#0B0F17;--mute:#8E9AB4;--mute2:#8E9AB4;--line:rgba(255,255,255,.14);--field:rgba(255,255,255,.07);color-scheme:dark}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
-.app{height:100%;display:grid;grid-template-columns:300px 1fr;grid-template-rows:auto 1fr;gap:16px;padding:16px}
-.top{grid-column:1/3;display:flex;align-items:center;gap:12px;padding:0 4px}
-.top h1{font-family:var(--f-disp);font-size:1.25rem;font-weight:700;margin:0;letter-spacing:-.025em}
-.dot{width:10px;height:10px;border-radius:50%;background:var(--mute2)}
-.dot.on{background:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}
-#msg{margin-left:auto;color:var(--mute2);font-family:var(--f-mono);font-size:.76rem}
-button{font:inherit;font-size:.9rem;font-weight:600;border:0;border-radius:999px;padding:10px 20px;background:var(--accent);color:var(--onac);cursor:pointer;transition:transform .1s}
-button:active{transform:scale(.97)}
-button.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute2)}
-.side button.sec{color:var(--on);box-shadow:inset 0 0 0 1.5px var(--line)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.side,.gcard,.hist{background:var(--panel);color:var(--on);border-radius:24px}
-.side{padding:22px 20px;display:flex;flex-direction:column;gap:22px;overflow:auto}
-.fld{display:flex;flex-direction:column;gap:8px;font-size:.85rem}
-.fld .l{display:flex;justify-content:space-between;color:var(--mute);text-transform:uppercase;font-family:var(--f-mono);font-weight:500;letter-spacing:.06em;font-size:.68rem}
-select,input[type=number]{font:inherit;background:var(--field);color:var(--on);border:1px solid var(--line);border-radius:12px;padding:9px 12px;width:100%}
-input[type=number]{font-family:var(--f-mono)}input[type=range]{width:100%}input[type=range],input[type=checkbox]{accent-color:var(--accent)}
-.bar{position:relative;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-#lvl{height:100%;width:0;background:var(--mute);transition:width .06s linear}
-#mark{position:absolute;top:0;bottom:0;width:3px;background:var(--on)}
-.help{font-size:.75rem;color:var(--mute);line-height:1.5;margin:0}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chk{display:flex;gap:8px;align-items:center;font-size:.8rem;color:var(--mute)}
-#tinfo{font-family:var(--f-mono);font-size:.74rem;color:var(--mute);min-height:1.2em}
-.main{display:grid;grid-template-columns:1fr 1.1fr;grid-template-rows:auto minmax(220px,1fr);gap:16px;min-height:0}
-.hero{--mute:var(--mute2);padding:8px 4px}
-.nrow{display:flex;align-items:flex-start}
-#note{font-family:var(--f-disp);font-variation-settings:"opsz" 96;font-size:clamp(6rem,16vw,13rem);font-weight:800;line-height:.82;letter-spacing:-.06em;transition:color .15s}
-#oct{font-family:var(--f-mono);font-size:1.6rem;font-weight:500;color:var(--mute2);margin:.3em 0 0 10px}
-.mute{color:var(--mute2)}#alt{font-family:var(--f-mono);min-height:1.4em;margin-top:14px;font-size:1rem}
-.hzrow{margin-top:12px;font-family:var(--f-mono);font-size:1rem;color:var(--mute2)}.hzrow b{font-size:2.8rem;font-weight:500;letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
-.gcard{padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#gauge{width:100%;max-width:440px}
-#needle{transform-origin:150px 150px;transition:transform .09s linear,color .15s;color:var(--on)}
-#cents{font-family:var(--f-mono);font-size:1.2rem;font-weight:500;font-variant-numeric:tabular-nums;min-height:1.5em;margin-top:6px}
-.hist{grid-column:1/3;position:relative;min-height:0}
-canvas{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
-.mini{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:100vh;padding:10px;background:var(--panel);color:var(--on);font-family:var(--f-ui)}
-#mNote{font-family:var(--f-disp);font-size:3.6rem;font-weight:800;letter-spacing:-.05em;line-height:1}
-#mHz,#mC{font-family:var(--f-mono);font-size:.8rem;color:var(--mute);font-variant-numeric:tabular-nums}
-.mbar{position:relative;width:88%;height:10px;background:var(--line);border-radius:5px}
-.mbar b{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--on)}
-#mNeedle{position:absolute;top:-2px;bottom:-2px;width:6px;border-radius:3px;background:var(--on);left:calc(50% - 3px);transition:left .09s linear}
-@media (max-width:760px){.app{height:auto;min-height:100%;grid-template-columns:1fr;grid-template-rows:auto auto auto}
-.top{grid-column:1;flex-wrap:wrap}.main{grid-template-columns:1fr}.hist{grid-column:1;height:260px}}
-</style>
-</head>
-<body>
-<div class="app">
-  <header class="top">
-    <span class="dot" id="dot"></span><h1>Variomètre vocal</h1>
-    <span id="msg">Micro arrêté</span>
-    <button id="theme" class="sec">Thème</button>
-    <button id="pip" class="sec">Mode PiP</button>
-    <button id="toggle">Activer le micro</button>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap"
+    />
+    <title>Variomètre vocal</title>
+    <style>
+      :root {
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        --bg: #f4f2ed;
+        --panel: #e3e6ee;
+        --accent: #e8431f;
+        --ok: #e8431f;
+        --warn: #141b2d;
+        --ink: #141b2d;
+        --on: #141b2d;
+        --onac: #ffffff;
+        --mute: #66708a;
+        --mute2: #5b6579;
+        --line: rgba(20, 27, 45, 0.14);
+        --field: rgba(255, 255, 255, 0.75);
+        --f-ui: "Instrument Sans", system-ui, "Segoe UI", sans-serif;
+        --f-disp: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+        --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0b0f17;
+          --panel: #182036;
+          --accent: #ff6a45;
+          --ok: #ff6a45;
+          --warn: #e9eef9;
+          --ink: #eef1f8;
+          --on: #eef1f8;
+          --onac: #0b0f17;
+          --mute: #8e9ab4;
+          --mute2: #8e9ab4;
+          --line: rgba(255, 255, 255, 0.14);
+          --field: rgba(255, 255, 255, 0.07);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0b0f17;
+        --panel: #182036;
+        --accent: #ff6a45;
+        --ok: #ff6a45;
+        --warn: #e9eef9;
+        --ink: #eef1f8;
+        --on: #eef1f8;
+        --onac: #0b0f17;
+        --mute: #8e9ab4;
+        --mute2: #8e9ab4;
+        --line: rgba(255, 255, 255, 0.14);
+        --field: rgba(255, 255, 255, 0.07);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--f-ui);
+        font-size: 15px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      .app {
+        height: 100%;
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        grid-template-rows: auto 1fr;
+        gap: 16px;
+        padding: 16px;
+      }
+      .top {
+        grid-column: 1/3;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 4px;
+      }
+      .top h1 {
+        font-family: var(--f-disp);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.025em;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--mute2);
+      }
+      .dot.on {
+        background: var(--accent);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent);
+      }
+      #msg {
+        margin-left: auto;
+        color: var(--mute2);
+        font-family: var(--f-mono);
+        font-size: 0.76rem;
+      }
+      button {
+        font: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        border: 0;
+        border-radius: 999px;
+        padding: 10px 20px;
+        background: var(--accent);
+        color: var(--onac);
+        cursor: pointer;
+        transition: transform 0.1s;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button.sec {
+        background: transparent;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--mute2);
+      }
+      .side button.sec {
+        color: var(--on);
+        box-shadow: inset 0 0 0 1.5px var(--line);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .side,
+      .gcard,
+      .hist {
+        background: var(--panel);
+        color: var(--on);
+        border-radius: 24px;
+      }
+      .side {
+        padding: 22px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        overflow: auto;
+      }
+      .fld {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 0.85rem;
+      }
+      .fld .l {
+        display: flex;
+        justify-content: space-between;
+        color: var(--mute);
+        text-transform: uppercase;
+        font-family: var(--f-mono);
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        font-size: 0.68rem;
+      }
+      select,
+      input[type="number"] {
+        font: inherit;
+        background: var(--field);
+        color: var(--on);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 9px 12px;
+        width: 100%;
+      }
+      input[type="number"] {
+        font-family: var(--f-mono);
+      }
+      input[type="range"] {
+        width: 100%;
+      }
+      input[type="range"],
+      input[type="checkbox"] {
+        accent-color: var(--accent);
+      }
+      .bar {
+        position: relative;
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #lvl {
+        height: 100%;
+        width: 0;
+        background: var(--mute);
+        transition: width 0.06s linear;
+      }
+      #mark {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--on);
+      }
+      .help {
+        font-size: 0.75rem;
+        color: var(--mute);
+        line-height: 1.5;
+        margin: 0;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .chk {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.8rem;
+        color: var(--mute);
+      }
+      #tinfo {
+        font-family: var(--f-mono);
+        font-size: 0.74rem;
+        color: var(--mute);
+        min-height: 1.2em;
+      }
+      .main {
+        display: grid;
+        grid-template-columns: 1fr 1.1fr;
+        grid-template-rows: auto minmax(220px, 1fr);
+        gap: 16px;
+        min-height: 0;
+      }
+      .hero {
+        --mute: var(--mute2);
+        padding: 8px 4px;
+      }
+      .nrow {
+        display: flex;
+        align-items: flex-start;
+      }
+      #note {
+        font-family: var(--f-disp);
+        font-variation-settings: "opsz" 96;
+        font-size: clamp(6rem, 16vw, 13rem);
+        font-weight: 800;
+        line-height: 0.82;
+        letter-spacing: -0.06em;
+        transition: color 0.15s;
+      }
+      #oct {
+        font-family: var(--f-mono);
+        font-size: 1.6rem;
+        font-weight: 500;
+        color: var(--mute2);
+        margin: 0.3em 0 0 10px;
+      }
+      .mute {
+        color: var(--mute2);
+      }
+      #alt {
+        font-family: var(--f-mono);
+        min-height: 1.4em;
+        margin-top: 14px;
+        font-size: 1rem;
+      }
+      .hzrow {
+        margin-top: 12px;
+        font-family: var(--f-mono);
+        font-size: 1rem;
+        color: var(--mute2);
+      }
+      .hzrow b {
+        font-size: 2.8rem;
+        font-weight: 500;
+        letter-spacing: -0.04em;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .gcard {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      #gauge {
+        width: 100%;
+        max-width: 440px;
+      }
+      #needle {
+        transform-origin: 150px 150px;
+        transition:
+          transform 0.09s linear,
+          color 0.15s;
+        color: var(--on);
+      }
+      #cents {
+        font-family: var(--f-mono);
+        font-size: 1.2rem;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        min-height: 1.5em;
+        margin-top: 6px;
+      }
+      .hist {
+        grid-column: 1/3;
+        position: relative;
+        min-height: 0;
+      }
+      canvas {
+        position: absolute;
+        inset: 12px;
+        width: calc(100% - 24px);
+        height: calc(100% - 24px);
+      }
+      .mini {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 100vh;
+        padding: 10px;
+        background: var(--panel);
+        color: var(--on);
+        font-family: var(--f-ui);
+      }
+      #mNote {
+        font-family: var(--f-disp);
+        font-size: 3.6rem;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      #mHz,
+      #mC {
+        font-family: var(--f-mono);
+        font-size: 0.8rem;
+        color: var(--mute);
+        font-variant-numeric: tabular-nums;
+      }
+      .mbar {
+        position: relative;
+        width: 88%;
+        height: 10px;
+        background: var(--line);
+        border-radius: 5px;
+      }
+      .mbar b {
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        bottom: -3px;
+        width: 2px;
+        background: var(--on);
+      }
+      #mNeedle {
+        position: absolute;
+        top: -2px;
+        bottom: -2px;
+        width: 6px;
+        border-radius: 3px;
+        background: var(--on);
+        left: calc(50% - 3px);
+        transition: left 0.09s linear;
+      }
+      @media (max-width: 760px) {
+        .app {
+          height: auto;
+          min-height: 100%;
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto auto;
+        }
+        .top {
+          grid-column: 1;
+          flex-wrap: wrap;
+        }
+        .main {
+          grid-template-columns: 1fr;
+        }
+        .hist {
+          grid-column: 1;
+          height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <span class="dot" id="dot"></span>
+        <h1>Variomètre vocal</h1>
+        <span id="msg">Micro arrêté</span>
+        <button id="theme" class="sec">Thème</button>
+        <button id="pip" class="sec">Mode PiP</button>
+        <button id="toggle">Activer le micro</button>
+      </header>
 
-  <aside class="side">
-    <div class="fld"><label class="l" for="dev">Entrée micro</label>
-      <select id="dev"><option value="">Micro par défaut</option></select></div>
-    <div class="fld"><label class="l" for="sens">Seuil de détection <span id="sensVal"></span></label>
-      <div class="bar"><div id="lvl"></div><div id="mark"></div></div>
-      <input id="sens" type="range" min="-60" max="-15" step="1" value="-38">
-      <p class="help">La barre montre le volume capté. La note s’affiche quand elle dépasse le trait vertical.</p></div>
-    <div class="fld"><label class="l" for="a4">Diapason (La4, en Hz)</label>
-      <input id="a4" type="number" min="400" max="480" step="1" value="440"></div>
-    <div class="fld"><label class="l" for="notation">Notation</label>
-      <select id="notation"><option value="fr">Do Ré Mi</option><option value="en">C D E</option></select></div>
-    <div class="fld"><span class="l">Note de référence</span>
-      <select id="tsel" aria-label="Note à jouer"></select>
-      <div class="row2">
-        <label class="fld">Durée (s)<input id="tdur" type="number" min="1" max="60" value="3"></label>
-        <label class="fld">Toutes les (s)<input id="tint" type="number" min="2" max="300" value="10"></label>
+      <aside class="side">
+        <div class="fld">
+          <label class="l" for="dev">Entrée micro</label>
+          <select id="dev">
+            <option value="">Micro par défaut</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label class="l" for="sens">Seuil de détection <span id="sensVal"></span></label>
+          <div class="bar">
+            <div id="lvl"></div>
+            <div id="mark"></div>
+          </div>
+          <input id="sens" type="range" min="-60" max="-15" step="1" value="-38" />
+          <p class="help">
+            La barre montre le volume capté. La note s’affiche quand elle dépasse le trait vertical.
+          </p>
+        </div>
+        <div class="fld">
+          <label class="l" for="a4">Diapason (La4, en Hz)</label>
+          <input id="a4" type="number" min="400" max="480" step="1" value="440" />
+        </div>
+        <div class="fld">
+          <label class="l" for="notation">Notation</label>
+          <select id="notation">
+            <option value="fr">Do Ré Mi</option>
+            <option value="en">C D E</option>
+          </select>
+        </div>
+        <div class="fld">
+          <span class="l">Note de référence</span>
+          <select id="tsel" aria-label="Note à jouer"></select>
+          <div class="row2">
+            <label class="fld"
+              >Durée (s)<input id="tdur" type="number" min="1" max="60" value="3"
+            /></label>
+            <label class="fld"
+              >Toutes les (s)<input id="tint" type="number" min="2" max="300" value="10"
+            /></label>
+          </div>
+          <label class="fld"
+            >Volume<input id="tvol" type="range" min="0" max="100" value="40"
+          /></label>
+          <label class="chk"
+            ><input id="tlisten" type="checkbox" checked />Détecter ma voix pendant la note</label
+          >
+          <button id="tbtn" class="sec">Lancer la note</button>
+          <div id="tinfo"></div>
+          <p class="help">
+            Avec des haut-parleurs, décochez la détection : le micro entendrait la note jouée. Un
+            casque évite le problème.
+          </p>
+        </div>
+        <p class="help">
+          Le mode PiP ouvre une petite fenêtre flottante qui reste au premier plan pendant que vous
+          travaillez ailleurs.
+        </p>
+      </aside>
+
+      <main class="main">
+        <section class="hero" aria-live="polite">
+          <div class="nrow"><span id="note">–</span><sup id="oct"></sup></div>
+          <div id="alt" class="mute"></div>
+          <div class="hzrow"><b id="hz">—</b> Hz</div>
+        </section>
+        <section class="card gcard">
+          <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Justesse">
+            <path
+              d="M30 150A120 120 0 0 1 270 150"
+              fill="none"
+              stroke="var(--line)"
+              stroke-width="14"
+              stroke-linecap="round"
+            />
+            <path
+              d="M130 31.7A120 120 0 0 1 170 31.7"
+              fill="none"
+              stroke="var(--ok)"
+              stroke-width="14"
+              opacity=".55"
+            />
+            <g stroke="var(--mute)" stroke-width="2">
+              <line x1="150" y1="8" x2="150" y2="18" transform="rotate(-60 150 150)" />
+              <line x1="150" y1="8" x2="150" y2="18" transform="rotate(-30 150 150)" />
+              <line x1="150" y1="8" x2="150" y2="18" />
+              <line x1="150" y1="8" x2="150" y2="18" transform="rotate(30 150 150)" />
+              <line x1="150" y1="8" x2="150" y2="18" transform="rotate(60 150 150)" />
+            </g>
+            <g id="needle">
+              <line
+                x1="150"
+                y1="150"
+                x2="150"
+                y2="40"
+                stroke="currentColor"
+                stroke-width="4"
+                stroke-linecap="round"
+              />
+              <circle cx="150" cy="150" r="9" fill="currentColor" />
+            </g>
+            <text x="30" y="176" fill="var(--mute)" font-size="18" text-anchor="middle">♭</text>
+            <text x="270" y="176" fill="var(--mute)" font-size="18" text-anchor="middle">♯</text>
+          </svg>
+          <div id="cents">&nbsp;</div>
+        </section>
+        <section class="card hist">
+          <canvas id="graph" aria-label="Historique de la hauteur"></canvas>
+        </section>
+      </main>
+    </div>
+
+    <div id="miniHome" hidden>
+      <div class="mini" id="mini">
+        <div id="mNote">–</div>
+        <div id="mHz">— Hz</div>
+        <div class="mbar"><b></b><i id="mNeedle"></i></div>
+        <div id="mC">&nbsp;</div>
       </div>
-      <label class="fld">Volume<input id="tvol" type="range" min="0" max="100" value="40"></label>
-      <label class="chk"><input id="tlisten" type="checkbox" checked>Détecter ma voix pendant la note</label>
-      <button id="tbtn" class="sec">Lancer la note</button>
-      <div id="tinfo"></div>
-      <p class="help">Avec des haut-parleurs, décochez la détection : le micro entendrait la note jouée. Un casque évite le problème.</p></div>
-    <p class="help">Le mode PiP ouvre une petite fenêtre flottante qui reste au premier plan pendant que vous travaillez ailleurs.</p>
-  </aside>
+    </div>
 
-  <main class="main">
-    <section class="hero" aria-live="polite">
-      <div class="nrow"><span id="note">–</span><sup id="oct"></sup></div>
-      <div id="alt" class="mute"></div>
-      <div class="hzrow"><b id="hz">—</b> Hz</div>
-    </section>
-    <section class="card gcard">
-      <svg id="gauge" viewBox="0 0 300 180" role="img" aria-label="Justesse">
-        <path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round"/>
-        <path d="M130 31.7A120 120 0 0 1 170 31.7" fill="none" stroke="var(--ok)" stroke-width="14" opacity=".55"/>
-        <g stroke="var(--mute)" stroke-width="2">
-          <line x1="150" y1="8" x2="150" y2="18" transform="rotate(-60 150 150)"/><line x1="150" y1="8" x2="150" y2="18" transform="rotate(-30 150 150)"/>
-          <line x1="150" y1="8" x2="150" y2="18"/><line x1="150" y1="8" x2="150" y2="18" transform="rotate(30 150 150)"/><line x1="150" y1="8" x2="150" y2="18" transform="rotate(60 150 150)"/>
-        </g>
-        <g id="needle"><line x1="150" y1="150" x2="150" y2="40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="150" r="9" fill="currentColor"/></g>
-        <text x="30" y="176" fill="var(--mute)" font-size="18" text-anchor="middle">♭</text>
-        <text x="270" y="176" fill="var(--mute)" font-size="18" text-anchor="middle">♯</text>
-      </svg>
-      <div id="cents">&nbsp;</div>
-    </section>
-    <section class="card hist"><canvas id="graph" aria-label="Historique de la hauteur"></canvas></section>
-  </main>
-</div>
+    <script>
+      (function () {
+        var NAMES = {
+          fr: ["Do", "Do♯", "Ré", "Ré♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"],
+          en: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"],
+        };
+        var $ = function (i) {
+          return document.getElementById(i);
+        };
+        var noteEl = $("note"),
+          octEl = $("oct"),
+          altEl = $("alt"),
+          hzEl = $("hz"),
+          centsEl = $("cents"),
+          needle = $("needle"),
+          dot = $("dot"),
+          msg = $("msg");
+        var btn = $("toggle"),
+          pipBtn = $("pip"),
+          sel = $("notation"),
+          dev = $("dev"),
+          sens = $("sens"),
+          sensVal = $("sensVal"),
+          lvl = $("lvl"),
+          mark = $("mark"),
+          a4in = $("a4");
+        var mini = $("mini"),
+          mNote = $("mNote"),
+          mHz = $("mHz"),
+          mC = $("mC"),
+          mNeedle = $("mNeedle"),
+          cv = $("graph"),
+          ctx = cv.getContext("2d");
+        var cs = getComputedStyle(document.documentElement),
+          css = function (v) {
+            return cs.getPropertyValue(v).trim();
+          };
+        var A4 = 440,
+          thr = 0.0126,
+          lastRms = 0,
+          audioCtx,
+          analyser,
+          stream,
+          buf,
+          running = false,
+          starting = false,
+          session = 0,
+          token = 0,
+          pipWin = null;
+        // Historique : { t: instant en ms, f: fréquence, 0 si aucune note }.
+        var hist = [],
+          histStart = 0,
+          SPAN = 7000,
+          lastFrame = 0,
+          smooth = null,
+          lastGood = 0,
+          rlo = 48,
+          rhi = 72,
+          state = { n: "–", hz: "— Hz", c: 0, col: "#888" };
+        var vcv, vvid, vtimer;
+        var tsel = $("tsel"),
+          tdur = $("tdur"),
+          tint = $("tint"),
+          tvol = $("tvol"),
+          tlisten = $("tlisten"),
+          tbtn = $("tbtn"),
+          tinfo = $("tinfo");
+        var tctx,
+          tTimer = null,
+          tNext = 0,
+          tone = null;
+        // L’application Windows remplace ces valeurs (voir overlay_host.js).
+        var overlay = { active: false, send: function () {} };
 
-<div id="miniHome" hidden>
-  <div class="mini" id="mini">
-    <div id="mNote">–</div><div id="mHz">— Hz</div>
-    <div class="mbar"><b></b><i id="mNeedle"></i></div><div id="mC">&nbsp;</div>
-  </div>
-</div>
+        // Valeur d’un champ numérique, ramenée dans ses bornes.
+        function num(el) {
+          var v = el.value === "" ? NaN : +el.value;
+          if (!isFinite(v)) v = +el.defaultValue;
+          return Math.max(+el.min, Math.min(+el.max, v));
+        }
+        function clampOnChange(el) {
+          el.addEventListener("change", function () {
+            el.value = num(el);
+          });
+        }
+        // Fréquence d’une note MIDI, et inversement.
+        function toHz(m) {
+          return A4 * Math.pow(2, (m - 69) / 12);
+        }
+        function toMidi(f) {
+          return 69 + 12 * Math.log2(f / A4);
+        }
+        // Coefficient « par image à 60 Hz » adapté au temps réellement écoulé.
+        function decay(perFrame, dt) {
+          return Math.pow(perFrame, dt / (1000 / 60));
+        }
+        function fillNotes() {
+          var v = tsel.value || 60;
+          tsel.innerHTML = "";
+          for (var m = 36; m <= 84; m++) {
+            var o = document.createElement("option");
+            o.value = m;
+            o.textContent = NAMES[sel.value][m % 12] + (Math.floor(m / 12) - 1);
+            tsel.appendChild(o);
+          }
+          tsel.value = v;
+        }
+        function beep() {
+          var d = num(tdur),
+            t = tctx.currentTime,
+            v = (+tvol.value / 100) * 0.4;
+          var o = tctx.createOscillator(),
+            g = tctx.createGain();
+          o.type = "sine";
+          o.frequency.value = toHz(+tsel.value);
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(v, t + 0.05);
+          g.gain.setValueAtTime(v, t + d - 0.1);
+          g.gain.linearRampToValueAtTime(0, t + d);
+          o.connect(g);
+          g.connect(tctx.destination);
+          o.start(t);
+          o.stop(t + d + 0.05);
+          var current = (tone = { osc: o, gain: g });
+          o.onended = function () {
+            if (tone === current) tone = null;
+          };
+          return Math.max(d + 0.3, num(tint)) * 1000;
+        }
+        // Coupe la note en cours avec un court fondu, pour éviter un claquement.
+        function silence() {
+          if (!tone) return;
+          var t = tctx.currentTime,
+            g = tone.gain.gain,
+            v = g.value;
+          g.cancelScheduledValues(t);
+          g.setValueAtTime(v, t);
+          g.linearRampToValueAtTime(0, t + 0.03);
+          tone.osc.stop(t + 0.04);
+          tone = null;
+        }
+        function cycle() {
+          var g = beep();
+          tNext = Date.now() + g;
+          tTimer = setTimeout(cycle, g);
+        }
+        tbtn.addEventListener("click", function () {
+          if (tTimer) {
+            clearTimeout(tTimer);
+            tTimer = null;
+            silence();
+            tbtn.textContent = "Lancer la note";
+            tinfo.textContent = "";
+            return;
+          }
+          tctx = tctx || new (window.AudioContext || window.webkitAudioContext)();
+          tctx.resume();
+          tbtn.textContent = "Arrêter la note";
+          cycle();
+        });
+        setInterval(function () {
+          if (!tTimer) return;
+          tinfo.textContent = tone
+            ? "Note en cours : " +
+              tsel.options[tsel.selectedIndex].text +
+              " (" +
+              toHz(+tsel.value).toFixed(1) +
+              " Hz)"
+            : "Prochaine note dans " + Math.max(0, Math.ceil((tNext - Date.now()) / 1000)) + " s";
+        }, 250);
+        clampOnChange(tdur);
+        clampOnChange(tint);
+        sel.addEventListener("change", fillNotes);
+        fillNotes();
 
-<script>
-(function(){
-  var NAMES={fr:["Do","Do♯","Ré","Ré♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"],en:["C","C♯","D","D♯","E","F","F♯","G","G♯","A","A♯","B"]};
-  var $=function(i){return document.getElementById(i)};
-  var noteEl=$("note"),octEl=$("oct"),altEl=$("alt"),hzEl=$("hz"),centsEl=$("cents"),needle=$("needle"),dot=$("dot"),msg=$("msg");
-  var btn=$("toggle"),pipBtn=$("pip"),sel=$("notation"),dev=$("dev"),sens=$("sens"),sensVal=$("sensVal"),lvl=$("lvl"),mark=$("mark"),a4in=$("a4");
-  var mini=$("mini"),mNote=$("mNote"),mHz=$("mHz"),mC=$("mC"),mNeedle=$("mNeedle"),cv=$("graph"),ctx=cv.getContext("2d");
-  var cs=getComputedStyle(document.documentElement),css=function(v){return cs.getPropertyValue(v).trim()};
-  var A4=440,thr=0.0126,lastRms=0,audioCtx,analyser,stream,buf,running=false,token=0,pipWin=null;
-  var hist=[],MAX=420,smooth=null,lastGood=0,rlo=48,rhi=72,state={n:"–",hz:"— Hz",c:0,col:"#888"};
-  var vcv,vvid,vtimer;
-  var tsel=$("tsel"),tdur=$("tdur"),tint=$("tint"),tvol=$("tvol"),tlisten=$("tlisten"),tbtn=$("tbtn"),tinfo=$("tinfo");
-  var tctx,tTimer=null,tNext=0,toneOn=false;
-  function fillNotes(){var v=tsel.value||60;tsel.innerHTML="";for(var m=36;m<=84;m++){var o=document.createElement("option");o.value=m;o.textContent=NAMES[sel.value][m%12]+(Math.floor(m/12)-1);tsel.appendChild(o)}tsel.value=v}
-  function beep(){
-    var f=A4*Math.pow(2,(+tsel.value-69)/12),d=Math.max(.5,+tdur.value||3),t=tctx.currentTime,v=(+tvol.value/100)*.4;
-    var o=tctx.createOscillator(),g=tctx.createGain();o.type="sine";o.frequency.value=f;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d);
-    o.connect(g);g.connect(tctx.destination);o.start(t);o.stop(t+d+.05);
-    toneOn=true;setTimeout(function(){toneOn=false},d*1000);
-    return Math.max(d+.3,+tint.value||10)*1000;
-  }
-  function cycle(){var g=beep();tNext=Date.now()+g;tTimer=setTimeout(cycle,g)}
-  tbtn.addEventListener("click",function(){
-    if(tTimer){clearTimeout(tTimer);tTimer=null;toneOn=false;tbtn.textContent="Lancer la note";tinfo.textContent="";return}
-    tctx=tctx||new(window.AudioContext||window.webkitAudioContext)();tctx.resume();
-    tbtn.textContent="Arrêter la note";cycle();
-  });
-  setInterval(function(){
-    if(!tTimer)return;
-    tinfo.textContent=toneOn?"Note en cours : "+tsel.options[tsel.selectedIndex].text+" ("+(A4*Math.pow(2,(tsel.value-69)/12)).toFixed(1)+" Hz)":"Prochaine note dans "+Math.max(0,Math.ceil((tNext-Date.now())/1000))+" s";
-  },250);
-  sel.addEventListener("change",fillNotes);
-  fillNotes();
+        function setSens() {
+          var db = +sens.value;
+          thr = Math.pow(10, db / 20);
+          mark.style.left = ((db + 60) / 45) * 100 + "%";
+          sensVal.textContent = db + " dB";
+        }
 
-  function setSens(){var db=+sens.value;thr=Math.pow(10,db/20);mark.style.left=((db+60)/45*100)+"%";sensVal.textContent=db+" dB"}
+        function detect(x, sr) {
+          var n = x.length,
+            rms = 0,
+            i;
+          for (i = 0; i < n; i++) rms += x[i] * x[i];
+          rms = Math.sqrt(rms / n);
+          lastRms = rms;
+          if (rms < thr) return -1;
+          var tmin = Math.floor(sr / 1100),
+            tmax = Math.min(Math.floor(sr / 60), n >> 1),
+            d = new Float32Array(tmax + 1),
+            sum = 0;
+          d[0] = 1;
+          for (var t = 1; t <= tmax; t++) {
+            var s = 0;
+            for (i = 0; i < n - tmax; i++) {
+              var v = x[i] - x[i + t];
+              s += v * v;
+            }
+            sum += s;
+            d[t] = (s * t) / sum;
+          }
+          var best = -1;
+          for (t = tmin; t < tmax; t++) {
+            if (d[t] < 0.15) {
+              while (t + 1 < tmax && d[t + 1] < d[t]) t++;
+              best = t;
+              break;
+            }
+          }
+          if (best < 1) return -1;
+          var a = d[best - 1],
+            b = d[best],
+            c = d[best + 1],
+            den = 2 * (2 * b - c - a);
+          return sr / (best + (den ? (c - a) / den : 0));
+        }
 
-  function detect(x,sr){
-    var n=x.length,rms=0,i;
-    for(i=0;i<n;i++)rms+=x[i]*x[i];
-    rms=Math.sqrt(rms/n);lastRms=rms;
-    if(rms<thr)return -1;
-    var tmin=Math.floor(sr/1100),tmax=Math.min(Math.floor(sr/60),n>>1),d=new Float32Array(tmax+1),sum=0;
-    d[0]=1;
-    for(var t=1;t<=tmax;t++){var s=0;for(i=0;i<n-tmax;i++){var v=x[i]-x[i+t];s+=v*v}sum+=s;d[t]=s*t/sum}
-    var best=-1;
-    for(t=tmin;t<tmax;t++){if(d[t]<0.15){while(t+1<tmax&&d[t+1]<d[t])t++;best=t;break}}
-    if(best<1)return -1;
-    var a=d[best-1],b=d[best],c=d[best+1],den=2*(2*b-c-a);
-    return sr/(best+(den?(c-a)/den:0));
-  }
+        function info(f) {
+          var m = toMidi(f),
+            r = Math.round(m);
+          return {
+            idx: ((r % 12) + 12) % 12,
+            oct: Math.floor(r / 12) - 1,
+            c: Math.round((m - r) * 100),
+          };
+        }
 
-  function info(f){var m=69+12*Math.log2(f/A4),r=Math.round(m);return{idx:((r%12)+12)%12,oct:Math.floor(r/12)-1,c:Math.round((m-r)*100)}}
+        function show(f) {
+          var i = info(f),
+            n = NAMES[sel.value][i.idx],
+            c = Math.max(-50, Math.min(50, i.c)),
+            ac = Math.abs(i.c);
+          var col = ac <= 8 ? "var(--ok)" : ac < 25 ? "var(--accent)" : "var(--warn)",
+            txt = (i.c > 0 ? "+" : "") + i.c + " cents";
+          noteEl.textContent = n;
+          noteEl.style.color = ac <= 8 ? "var(--accent)" : "";
+          octEl.textContent = i.oct;
+          altEl.textContent = NAMES[sel.value === "fr" ? "en" : "fr"][i.idx] + i.oct;
+          hzEl.textContent = f.toFixed(1);
+          centsEl.textContent = txt;
+          needle.style.transform = "rotate(" + c * 1.2 + "deg)";
+          needle.style.color = col;
+          mNote.textContent = n + i.oct;
+          mHz.textContent = f.toFixed(1) + " Hz";
+          mC.textContent = txt;
+          mNeedle.style.left = "calc(" + (50 + c) + "% - 3px)";
+          mNeedle.style.background = col;
+          state = {
+            n: n + i.oct,
+            hz: f.toFixed(1) + " Hz",
+            c: c,
+            col: ac <= 8 ? css("--ok") : ac < 25 ? css("--accent") : css("--warn"),
+          };
+        }
+        function idle() {
+          noteEl.textContent = "–";
+          noteEl.style.color = "";
+          octEl.textContent = "";
+          altEl.textContent = "";
+          hzEl.textContent = "—";
+          centsEl.innerHTML = "&nbsp;";
+          needle.style.transform = "rotate(0deg)";
+          needle.style.color = "var(--mute)";
+          mNote.textContent = "–";
+          mHz.textContent = "— Hz";
+          mC.innerHTML = "&nbsp;";
+          mNeedle.style.left = "calc(50% - 3px)";
+          mNeedle.style.background = "var(--mute)";
+          state = { n: "–", hz: "— Hz", c: 0, col: css("--mute") };
+        }
 
-  function show(f){
-    var i=info(f),n=NAMES[sel.value][i.idx],c=Math.max(-50,Math.min(50,i.c)),ac=Math.abs(i.c);
-    var col=ac<=8?"var(--ok)":ac<25?"var(--accent)":"var(--warn)",txt=(i.c>0?"+":"")+i.c+" cents";
-    noteEl.textContent=n;noteEl.style.color=ac<=8?"var(--accent)":"";octEl.textContent=i.oct;altEl.textContent=NAMES[sel.value==="fr"?"en":"fr"][i.idx]+i.oct;
-    hzEl.textContent=f.toFixed(1);centsEl.textContent=txt;
-    needle.style.transform="rotate("+(c*1.2)+"deg)";needle.style.color=col;
-    mNote.textContent=n+i.oct;mHz.textContent=f.toFixed(1)+" Hz";mC.textContent=txt;
-    mNeedle.style.left="calc("+(50+c)+"% - 3px)";mNeedle.style.background=col;
-    state={n:n+i.oct,hz:f.toFixed(1)+" Hz",c:c,col:ac<=8?css("--ok"):ac<25?css("--accent"):css("--warn")};
-  }
-  function idle(){
-    noteEl.textContent="–";noteEl.style.color="";octEl.textContent="";altEl.textContent="";hzEl.textContent="—";centsEl.innerHTML="&nbsp;";
-    needle.style.transform="rotate(0deg)";needle.style.color="var(--mute)";
-    mNote.textContent="–";mHz.textContent="— Hz";mC.innerHTML="&nbsp;";mNeedle.style.left="calc(50% - 3px)";mNeedle.style.background="var(--mute)";
-    state={n:"–",hz:"— Hz",c:0,col:css("--mute")};
-  }
+        function clearHist() {
+          hist = [];
+          histStart = 0;
+        }
+        function record(now, f) {
+          if (!hist.length) histStart = now;
+          hist.push({ t: now, f: f });
+          while (now - hist[0].t > SPAN) hist.shift();
+        }
 
-  function draw(){
-    var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
-    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
-    ctx.clearRect(0,0,w,h);
-    var v=hist.filter(Boolean).map(function(f){return 69+12*Math.log2(f/A4)}),lo=48,hi=72;
-    if(tTimer)v.push(+tsel.value);
-    if(v.length){lo=Math.floor(Math.min.apply(null,v))-3;hi=Math.ceil(Math.max.apply(null,v))+3;if(hi-lo<16){lo=Math.floor((hi+lo)/2-8);hi=lo+16}}
-    rlo+=(lo-rlo)*.08;rhi+=(hi-rhi)*.08;
-    var pad=44*d,names=NAMES[sel.value],Y=function(m){return h-(m-rlo)/(rhi-rlo)*h};
-    ctx.font="500 "+(12*d)+"px "+css("--f-mono");ctx.textBaseline="middle";
-    for(var m=Math.ceil(rlo);m<=Math.floor(rhi);m++){
-      var ix=((m%12)+12)%12;if([1,3,6,8,10].indexOf(ix)>-1)continue;
-      var y=Y(m);ctx.strokeStyle=css("--line");ctx.lineWidth=ix===0?2*d:d;
-      ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w,y);ctx.stroke();
-      ctx.fillStyle=css("--mute");ctx.fillText(names[ix]+(ix===0?Math.floor(m/12)-1:""),4*d,y);
-    }
-    if(tTimer){var ty=Y(+tsel.value);ctx.setLineDash([8*d,6*d]);ctx.strokeStyle=css("--warn");ctx.lineWidth=2*d;ctx.beginPath();ctx.moveTo(pad,ty);ctx.lineTo(w,ty);ctx.stroke();ctx.setLineDash([])}
-    ctx.strokeStyle=css("--accent");ctx.lineWidth=3*d;ctx.lineJoin="round";ctx.lineCap="round";
-    ctx.beginPath();var on=false,lx=0,ly=0;
-    for(var i=0;i<hist.length;i++){
-      if(!hist[i]){on=false;continue}
-      var xx=pad+i/(MAX-1)*(w-pad),yy=Y(69+12*Math.log2(hist[i]/A4));
-      if(!on){ctx.moveTo(xx,yy);on=true}else ctx.lineTo(xx,yy);lx=xx;ly=yy;
-    }
-    ctx.stroke();
-    if(on){ctx.fillStyle=css("--accent");ctx.beginPath();ctx.arc(lx,ly,5*d,0,7);ctx.fill()}
-  }
+        // dt : temps écoulé depuis l’image précédente, en ms.
+        function draw(dt) {
+          var r = cv.getBoundingClientRect(),
+            d = window.devicePixelRatio || 1,
+            w = Math.round(r.width * d),
+            h = Math.round(r.height * d);
+          if (cv.width !== w || cv.height !== h) {
+            cv.width = w;
+            cv.height = h;
+          }
+          ctx.clearRect(0, 0, w, h);
+          var v = hist
+              .filter(function (p) {
+                return p.f;
+              })
+              .map(function (p) {
+                return toMidi(p.f);
+              }),
+            lo = 48,
+            hi = 72;
+          if (tTimer) v.push(+tsel.value);
+          if (v.length) {
+            lo = Math.floor(Math.min.apply(null, v)) - 3;
+            hi = Math.ceil(Math.max.apply(null, v)) + 3;
+            if (hi - lo < 16) {
+              lo = Math.floor((hi + lo) / 2 - 8);
+              hi = lo + 16;
+            }
+          }
+          var ease = 1 - decay(0.92, dt);
+          rlo += (lo - rlo) * ease;
+          rhi += (hi - rhi) * ease;
+          var pad = 44 * d,
+            names = NAMES[sel.value],
+            Y = function (m) {
+              return h - ((m - rlo) / (rhi - rlo)) * h;
+            };
+          ctx.font = "500 " + 12 * d + "px " + css("--f-mono");
+          ctx.textBaseline = "middle";
+          for (var m = Math.ceil(rlo); m <= Math.floor(rhi); m++) {
+            var ix = ((m % 12) + 12) % 12;
+            if ([1, 3, 6, 8, 10].indexOf(ix) > -1) continue;
+            var y = Y(m);
+            ctx.strokeStyle = css("--line");
+            ctx.lineWidth = ix === 0 ? 2 * d : d;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+            ctx.fillStyle = css("--mute");
+            ctx.fillText(names[ix] + (ix === 0 ? Math.floor(m / 12) - 1 : ""), 4 * d, y);
+          }
+          if (tTimer) {
+            var ty = Y(+tsel.value);
+            ctx.setLineDash([8 * d, 6 * d]);
+            ctx.strokeStyle = css("--warn");
+            ctx.lineWidth = 2 * d;
+            ctx.beginPath();
+            ctx.moveTo(pad, ty);
+            ctx.lineTo(w, ty);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+          ctx.strokeStyle = css("--accent");
+          ctx.lineWidth = 3 * d;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          var on = false,
+            lx = 0,
+            ly = 0,
+            end = hist.length ? hist[hist.length - 1].t : 0,
+            origin = Math.max(histStart, end - SPAN);
+          for (var i = 0; i < hist.length; i++) {
+            if (!hist[i].f) {
+              on = false;
+              continue;
+            }
+            var xx = pad + ((hist[i].t - origin) / SPAN) * (w - pad),
+              yy = Y(toMidi(hist[i].f));
+            if (!on) {
+              ctx.moveTo(xx, yy);
+              on = true;
+            } else ctx.lineTo(xx, yy);
+            lx = xx;
+            ly = yy;
+          }
+          ctx.stroke();
+          if (on) {
+            ctx.fillStyle = css("--accent");
+            ctx.beginPath();
+            ctx.arc(lx, ly, 5 * d, 0, 7);
+            ctx.fill();
+          }
+        }
 
-  function next(){
-    var t=++token,cb=function(){if(t===token&&running)loop()};
-    if(pipWin)pipWin.requestAnimationFrame(cb);else if(document.hidden)setTimeout(cb,40);else requestAnimationFrame(cb);
-  }
-  function loop(){
-    analyser.getFloatTimeDomainData(buf);
-    var f=detect(buf,audioCtx.sampleRate),now=performance.now();
-    if(toneOn&&!tlisten.checked)f=-1;
-    lvl.style.width=Math.max(0,Math.min(100,(20*Math.log10(lastRms||1e-6)+60)/45*100))+"%";
-    lvl.style.background=lastRms>=thr?css("--ok"):css("--mute");
-    if(f>0){smooth=smooth===null||Math.abs(Math.log2(f/smooth))>.4?f:smooth*.55+f*.45;lastGood=now;show(smooth);hist.push(smooth)}
-    else{if(now-lastGood>350){smooth=null;idle()}hist.push(0)}
-    if(hist.length>MAX)hist.shift();
-    draw();next();
-  }
+        function next() {
+          var t = ++token,
+            cb = function () {
+              if (t === token && running) loop();
+            };
+          if (overlay.active) setTimeout(cb, 33);
+          else if (pipWin) pipWin.requestAnimationFrame(cb);
+          else if (document.hidden) setTimeout(cb, 40);
+          else requestAnimationFrame(cb);
+        }
+        function loop() {
+          analyser.getFloatTimeDomainData(buf);
+          var f = detect(buf, audioCtx.sampleRate),
+            now = performance.now(),
+            dt = Math.min(100, now - lastFrame),
+            keep = decay(0.55, dt);
+          lastFrame = now;
+          if (tone && !tlisten.checked) f = -1;
+          lvl.style.width =
+            Math.max(0, Math.min(100, ((20 * Math.log10(lastRms || 1e-6) + 60) / 45) * 100)) + "%";
+          lvl.style.background = lastRms >= thr ? css("--ok") : css("--mute");
+          if (f > 0) {
+            smooth =
+              smooth === null || Math.abs(Math.log2(f / smooth)) > 0.4
+                ? f
+                : smooth * keep + f * (1 - keep);
+            lastGood = now;
+            show(smooth);
+            record(now, smooth);
+          } else {
+            if (now - lastGood > 350) {
+              smooth = null;
+              idle();
+            }
+            record(now, 0);
+          }
+          draw(dt);
+          overlay.send(false);
+          next();
+        }
 
-  async function listDevices(){
-    try{var ds=await navigator.mediaDevices.enumerateDevices(),cur=dev.value;
-      dev.innerHTML='<option value="">Micro par défaut</option>';
-      ds.filter(function(x){return x.kind==="audioinput"&&x.deviceId&&x.deviceId!=="default"}).forEach(function(x,i){
-        var o=document.createElement("option");o.value=x.deviceId;o.textContent=x.label||"Micro "+(i+1);dev.appendChild(o)});
-      dev.value=cur;}catch(e){}
-  }
-  async function start(){
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent="Micro indisponible ici : ouvrez le fichier dans Brave ou Chrome.";return}
-    var a={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
-    if(dev.value)a.deviceId={exact:dev.value};
-    try{stream=await navigator.mediaDevices.getUserMedia({audio:a})}
-    catch(e){var n=e&&e.name;
-      msg.textContent=n==="NotFoundError"?"Aucun micro détecté.":n==="NotReadableError"?"Micro utilisé par une autre application.":"Micro refusé ("+(n||"erreur")+"). Autorisez-le pour ce site.";return}
-    audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    var src=audioCtx.createMediaStreamSource(stream);
-    analyser=audioCtx.createAnalyser();analyser.fftSize=2048;buf=new Float32Array(2048);src.connect(analyser);
-    running=true;hist=[];smooth=null;dot.classList.add("on");btn.textContent="Arrêter le micro";msg.textContent="Écoute en cours";
-    listDevices();loop();
-  }
-  function stop(){
-    running=false;token++;
-    if(stream)stream.getTracks().forEach(function(t){t.stop()});
-    if(audioCtx)audioCtx.close();
-    lvl.style.width="0";idle();dot.classList.remove("on");btn.textContent="Activer le micro";msg.textContent="Micro arrêté";
-  }
+        async function listDevices() {
+          try {
+            var ds = await navigator.mediaDevices.enumerateDevices(),
+              cur = dev.value;
+            dev.innerHTML = '<option value="">Micro par défaut</option>';
+            ds.filter(function (x) {
+              return x.kind === "audioinput" && x.deviceId && x.deviceId !== "default";
+            }).forEach(function (x, i) {
+              var o = document.createElement("option");
+              o.value = x.deviceId;
+              o.textContent = x.label || "Micro " + (i + 1);
+              dev.appendChild(o);
+            });
+            dev.value = cur;
+          } catch (e) {}
+        }
+        function micError(e) {
+          var n = (e && e.name) || "erreur";
+          if (n === "NotFoundError") return "Aucun micro détecté.";
+          if (n === "NotReadableError") return "Micro utilisé par une autre application.";
+          if (n === "OverconstrainedError") return "Ce micro n’est plus disponible.";
+          return (
+            "Micro refusé (" +
+            n +
+            "). " +
+            (window.ipc
+              ? "Vérifiez Paramètres Windows > Confidentialité > Microphone."
+              : "Autorisez-le pour ce site.")
+          );
+        }
+        function release(s) {
+          s.getTracks().forEach(function (t) {
+            t.stop();
+          });
+        }
+        function listen(s) {
+          // À 48 kHz, la mesure couvre toute la plage de voix quel que soit le réglage de Windows.
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+          var src = audioCtx.createMediaStreamSource(s);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 2048;
+          buf = new Float32Array(2048);
+          src.connect(analyser);
+        }
+        async function start() {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            msg.textContent = window.ipc
+              ? "Micro indisponible."
+              : "Micro indisponible ici : ouvrez le fichier dans Brave ou Chrome.";
+            return;
+          }
+          // Un seul démarrage peut aboutir : tout flux obtenu par un démarrage dépassé est refermé.
+          var id = ++session,
+            opened = null;
+          starting = btn.disabled = true;
+          var a = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+          if (dev.value) a.deviceId = { exact: dev.value };
+          try {
+            opened = await navigator.mediaDevices.getUserMedia({ audio: a });
+            if (id !== session) {
+              release(opened);
+              return;
+            }
+            listen(opened);
+          } catch (e) {
+            if (opened) release(opened);
+            if (id === session) {
+              starting = btn.disabled = false;
+              msg.textContent = micError(e);
+            }
+            return;
+          }
+          stream = opened;
+          stream.getAudioTracks()[0].addEventListener("ended", function () {
+            if (id !== session) return;
+            stop();
+            msg.textContent = "Micro déconnecté.";
+          });
+          starting = btn.disabled = false;
+          running = true;
+          clearHist();
+          smooth = null;
+          lastFrame = performance.now();
+          dot.classList.add("on");
+          btn.textContent = "Arrêter le micro";
+          msg.textContent = "Écoute en cours";
+          listDevices();
+          loop();
+        }
+        function stop() {
+          session++;
+          token++;
+          running = starting = btn.disabled = false;
+          if (stream) release(stream);
+          if (audioCtx) audioCtx.close();
+          stream = audioCtx = null;
+          lvl.style.width = "0";
+          idle();
+          dot.classList.remove("on");
+          btn.textContent = "Activer le micro";
+          msg.textContent = "Micro arrêté";
+          overlay.send(true);
+        }
 
-  function drawMini(){
-    var c=vcv.getContext("2d"),w=320,h=180;
-    c.fillStyle=css("--panel");c.fillRect(0,0,w,h);c.textAlign="center";
-    c.fillStyle=css("--on");c.font="800 70px "+css("--f-disp");c.fillText(state.n,w/2,86);
-    c.fillStyle=css("--mute");c.font="500 16px "+css("--f-mono");c.fillText(state.hz,w/2,116);
-    c.fillStyle=css("--line");c.fillRect(30,140,260,12);c.fillStyle=css("--on");c.fillRect(159,136,2,20);
-    c.fillStyle=state.col;c.fillRect(160+state.c*2.6-3,137,6,18);
-  }
-  async function openPip(){
-    if("documentPictureInPicture" in window){
-      pipWin=await documentPictureInPicture.requestWindow({width:320,height:200});
-      var st=pipWin.document.createElement("style");st.textContent=document.querySelector("style").textContent;
-      pipWin.document.head.appendChild(st);var fl=document.querySelector('link[rel="stylesheet"]');if(fl)pipWin.document.head.appendChild(fl.cloneNode());pipWin.document.documentElement.setAttribute("data-theme",document.documentElement.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));pipWin.document.body.style.margin="0";pipWin.document.body.appendChild(mini);
-      pipBtn.textContent="Fermer le PiP";
-      pipWin.addEventListener("pagehide",function(){$("miniHome").appendChild(mini);pipWin=null;pipBtn.textContent="Mode PiP";if(running)next()});
-      if(running)next();
-    }else if(document.pictureInPictureEnabled){
-      if(!vcv){vcv=document.createElement("canvas");vcv.width=320;vcv.height=180;vvid=document.createElement("video");vvid.muted=true;drawMini();vvid.srcObject=vcv.captureStream(30)}
-      await vvid.play();await vvid.requestPictureInPicture();vtimer=setInterval(drawMini,33);pipBtn.textContent="Fermer le PiP";
-      vvid.addEventListener("leavepictureinpicture",function(){clearInterval(vtimer);pipBtn.textContent="Mode PiP"},{once:true});
-    }else msg.textContent="Le mode PiP n’est pas pris en charge par ce navigateur.";
-  }
-  pipBtn.addEventListener("click",function(){
-    if(pipWin){pipWin.close();return}
-    if(document.pictureInPictureElement){document.exitPictureInPicture();return}
-    openPip().catch(function(){msg.textContent="Impossible d’ouvrir le PiP."});
-  });
+        function drawMini() {
+          var c = vcv.getContext("2d"),
+            w = 320,
+            h = 180;
+          c.fillStyle = css("--panel");
+          c.fillRect(0, 0, w, h);
+          c.textAlign = "center";
+          c.fillStyle = css("--on");
+          c.font = "800 70px " + css("--f-disp");
+          c.fillText(state.n, w / 2, 86);
+          c.fillStyle = css("--mute");
+          c.font = "500 16px " + css("--f-mono");
+          c.fillText(state.hz, w / 2, 116);
+          c.fillStyle = css("--line");
+          c.fillRect(30, 140, 260, 12);
+          c.fillStyle = css("--on");
+          c.fillRect(159, 136, 2, 20);
+          c.fillStyle = state.col;
+          c.fillRect(160 + state.c * 2.6 - 3, 137, 6, 18);
+        }
+        async function openPip() {
+          if ("documentPictureInPicture" in window) {
+            pipWin = await documentPictureInPicture.requestWindow({ width: 320, height: 200 });
+            var st = pipWin.document.createElement("style");
+            st.textContent = document.querySelector("style").textContent;
+            pipWin.document.head.appendChild(st);
+            var fl = document.querySelector('link[rel="stylesheet"]');
+            if (fl) pipWin.document.head.appendChild(fl.cloneNode());
+            pipWin.document.documentElement.setAttribute(
+              "data-theme",
+              document.documentElement.getAttribute("data-theme") ||
+                (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+            );
+            pipWin.document.body.style.margin = "0";
+            pipWin.document.body.appendChild(mini);
+            pipBtn.textContent = "Fermer le PiP";
+            pipWin.addEventListener("pagehide", function () {
+              $("miniHome").appendChild(mini);
+              pipWin = null;
+              pipBtn.textContent = "Mode PiP";
+              if (running) next();
+            });
+            if (running) next();
+          } else if (document.pictureInPictureEnabled) {
+            if (!vcv) {
+              vcv = document.createElement("canvas");
+              vcv.width = 320;
+              vcv.height = 180;
+              vvid = document.createElement("video");
+              vvid.muted = true;
+              drawMini();
+              vvid.srcObject = vcv.captureStream(30);
+            }
+            await vvid.play();
+            await vvid.requestPictureInPicture();
+            vtimer = setInterval(drawMini, 33);
+            pipBtn.textContent = "Fermer le PiP";
+            vvid.addEventListener(
+              "leavepictureinpicture",
+              function () {
+                clearInterval(vtimer);
+                pipBtn.textContent = "Mode PiP";
+              },
+              { once: true },
+            );
+          } else msg.textContent = "Le mode PiP n’est pas pris en charge par ce navigateur.";
+        }
+        pipBtn.addEventListener("click", function () {
+          if (pipWin) {
+            pipWin.close();
+            return;
+          }
+          if (document.pictureInPictureElement) {
+            document.exitPictureInPicture();
+            return;
+          }
+          openPip().catch(function () {
+            msg.textContent = "Impossible d’ouvrir le PiP.";
+          });
+        });
 
-  btn.addEventListener("click",function(){running?stop():start()});
-  dev.addEventListener("change",function(){if(running){stop();start()}});
-  sens.addEventListener("input",setSens);
-  a4in.addEventListener("input",function(){A4=+a4in.value>=400?+a4in.value:440;hist=[]});
-  document.addEventListener("visibilitychange",function(){if(running)next()});
-  window.addEventListener("resize",draw);
-  var tb=$("theme"),root=document.documentElement,mq=window.matchMedia("(prefers-color-scheme: dark)");
-  function isDark(){var t=root.getAttribute("data-theme");return t?t==="dark":mq.matches}
-  function applyTheme(t){
-    if(t)root.setAttribute("data-theme",t);
-    tb.textContent=isDark()?"☀ Mode clair":"☾ Mode sombre";
-    if(pipWin)pipWin.document.documentElement.setAttribute("data-theme",isDark()?"dark":"light");
-    draw();
-  }
-  try{var saved=localStorage.getItem("vv-theme");if(saved)root.setAttribute("data-theme",saved)}catch(e){}
-  tb.addEventListener("click",function(){var t=isDark()?"light":"dark";try{localStorage.setItem("vv-theme",t)}catch(e){}applyTheme(t)});
-  mq.addEventListener("change",function(){applyTheme()});
-  setSens();idle();applyTheme();
-})();
-</script>
-</body>
+        btn.addEventListener("click", function () {
+          running ? stop() : start();
+        });
+        dev.addEventListener("change", function () {
+          if (running || starting) {
+            stop();
+            start();
+          }
+        });
+        sens.addEventListener("input", setSens);
+        a4in.addEventListener("input", function () {
+          // Une saisie incomplète ou hors bornes garde le dernier diapason valide.
+          if (a4in.value === "" || num(a4in) !== +a4in.value) return;
+          A4 = +a4in.value;
+          clearHist();
+        });
+        a4in.addEventListener("change", function () {
+          a4in.value = A4;
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (running) next();
+        });
+        window.addEventListener("resize", function () {
+          draw(0);
+        });
+        var tb = $("theme"),
+          root = document.documentElement,
+          mq = window.matchMedia("(prefers-color-scheme: dark)");
+        function isDark() {
+          var t = root.getAttribute("data-theme");
+          return t ? t === "dark" : mq.matches;
+        }
+        function applyTheme(t) {
+          if (t) root.setAttribute("data-theme", t);
+          tb.textContent = isDark() ? "☀ Mode clair" : "☾ Mode sombre";
+          if (pipWin)
+            pipWin.document.documentElement.setAttribute("data-theme", isDark() ? "dark" : "light");
+          draw(0);
+        }
+        try {
+          var saved = localStorage.getItem("vv-theme");
+          if (saved) root.setAttribute("data-theme", saved);
+        } catch (e) {}
+        tb.addEventListener("click", function () {
+          var t = isDark() ? "light" : "dark";
+          try {
+            localStorage.setItem("vv-theme", t);
+          } catch (e) {}
+          applyTheme(t);
+        });
+        mq.addEventListener("change", function () {
+          applyTheme();
+        });
+        setSens();
+        idle();
+        applyTheme();
+        /* @overlay_host */
+      })();
+    </script>
+    <!-- @pip_host -->
+  </body>
 </html>

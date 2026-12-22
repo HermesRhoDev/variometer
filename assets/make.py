@@ -1,58 +1,68 @@
-# Prépare assets/index.html à partir de la page web (polices intégrées + mode mini-fenêtre).
-import base64, pathlib, re, sys
-here = pathlib.Path(__file__).parent
-s = (here / "source.html").read_text(encoding="utf-8")
-fonts = pathlib.Path(sys.argv[1])
-def face(family, pkg, file, weights):
-    b = base64.b64encode((fonts / pkg / "files" / file).read_bytes()).decode()
-    return "@font-face{font-family:'%s';font-weight:%s;font-display:swap;src:url(data:font/woff2;base64,%s) format('woff2')}" % (family, weights, b)
-css = (face("Bricolage Grotesque", "bricolage-grotesque", "bricolage-grotesque-latin-opsz-normal.woff2", "200 800")
-     + face("Instrument Sans", "instrument-sans", "instrument-sans-latin-wght-normal.woff2", "400 700")
-     + face("JetBrains Mono", "jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800")
-     + ".mini.floating{position:fixed;inset:0;height:auto;z-index:10}.mini button{padding:6px 16px;font-size:.78rem;margin-top:4px}")
-s = re.sub(r'<link rel="preconnect"[^\n]*display=swap">', "", s, count=1)
-s = s.replace("</style>", css + "</style>", 1)
-def rep(old, new):
-    global s
-    assert old in s, old
-    s = s.replace(old, new)
-rep("Micro indisponible ici : ouvrez le fichier dans Brave ou Chrome.", "Micro indisponible.")
-rep('". Autorisez-le pour ce site."', '"). Vérifiez Paramètres Windows > Confidentialité > Microphone."') if '". Autorisez-le pour ce site."' in s else rep("). Autorisez-le pour ce site.", "). Vérifiez Paramètres Windows > Confidentialité > Microphone.")
-# Overlay : script hôte injecté dans la page principale.
-rep("var A4=440,", "var ovOn=false,ovLast=0,ovLocked=false,ovAlpha=82,ovStarting=false;\n  var A4=440,")
-rep("if(pipWin)pipWin.requestAnimationFrame(cb);", "if(ovOn)setTimeout(cb,33);else if(pipWin)pipWin.requestAnimationFrame(cb);")
-rep("draw();next();", "draw();ovSend(false);next();")
-rep('msg.textContent="Micro arrêté";\n  }', 'msg.textContent="Micro arrêté";ovSend(true);\n  }')
-rep("  function drawMini(){", """  function ovSend(force){
-    if(!ovOn)return;var now=performance.now();if(!force&&now-ovLast<25)return;ovLast=now;
-    var f=running&&hist.length?hist[hist.length-1]:0,d={a:ovAlpha/100,run:running,f:f,names:NAMES[sel.value],t:tTimer?+tsel.value:null};
-    if(f){var i=info(f);d.m=69+12*Math.log2(f/A4);d.n=NAMES[sel.value][i.idx];d.o=i.oct;d.c=i.c}
-    window.ipc.postMessage("ov:data:"+JSON.stringify(d));
-  }
+"""Génère index.html et overlay.html, les pages intégrées à l'application.
 
-  function drawMini(){""")
-rep("setSens();idle();applyTheme();", "setSens();idle();applyTheme();\n" + (here / "overlay_host.js").read_text(encoding="utf-8"))
-rep("</style>", ".top{flex-wrap:wrap}</style>")
-o = (here / "overlay_template.html").read_text(encoding="utf-8")
-assert "/*FONTS*/" in o
-(here / "overlay.html").write_text(o.replace("/*FONTS*/", css), encoding="utf-8")
-mini_js = """<script>
-(function(){
-  if(!window.ipc)return;
-  var mini=document.getElementById('mini'),home=document.getElementById('miniHome'),app=document.querySelector('.app');
-  var back=document.createElement('button'),on=false;back.textContent='Agrandir';mini.appendChild(back);
-  function set(v){
-    if(v===on)return;on=v;
-    if(v){document.body.appendChild(mini);mini.classList.add('floating');app.style.visibility='hidden'}
-    else{mini.classList.remove('floating');home.appendChild(mini);app.style.visibility=''}
-    window.ipc.postMessage(v?'pip:on':'pip:off');
-  }
-  document.addEventListener('click',function(e){if(e.target.closest('#pip')){e.stopImmediatePropagation();set(true)}},true);
-  back.addEventListener('click',function(){set(false)});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
-})();
-</script>
-</body>"""
-rep("</body>", mini_js)
-(here / "index.html").write_text(s, encoding="utf-8")
-print("index.html", len(s))
+Utilisation : python assets/make.py [dossier des polices]
+"""
+
+import base64
+import pathlib
+import re
+import sys
+
+HERE = pathlib.Path(__file__).parent
+DEFAULT_FONTS = HERE.parent / "node_modules" / "@fontsource-variable"
+
+# (nom CSS, paquet, fichier, graisses)
+FONTS = [
+    ("Bricolage Grotesque", "bricolage-grotesque", "bricolage-grotesque-latin-opsz-normal.woff2", "200 800"),
+    ("Instrument Sans", "instrument-sans", "instrument-sans-latin-wght-normal.woff2", "400 700"),
+    ("JetBrains Mono", "jetbrains-mono", "jetbrains-mono-latin-wght-normal.woff2", "100 800"),
+]
+APP_CSS = (
+    ".mini.floating{position:fixed;inset:0;height:auto;z-index:10}"
+    ".mini button{padding:6px 16px;font-size:.78rem;margin-top:4px}"
+    ".top{flex-wrap:wrap}"
+)
+
+
+def read(name):
+    return (HERE / name).read_text(encoding="utf-8")
+
+
+def write(name, text):
+    (HERE / name).write_bytes(text.encode("utf-8"))
+    print(name, len(text))
+
+
+def replace_once(text, old, new):
+    """Remplace un repère, qui doit être présent exactement une fois."""
+    if text.count(old) != 1:
+        sys.exit(f"Repère absent ou en double : {old}")
+    return text.replace(old, new)
+
+
+def font_css(fonts):
+    def face(family, package, file, weights):
+        data = base64.b64encode((fonts / package / "files" / file).read_bytes()).decode()
+        return (
+            f"@font-face{{font-family:'{family}';font-weight:{weights};font-display:swap;"
+            f"src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+        )
+
+    return "".join(face(*font) for font in FONTS)
+
+
+def main():
+    fonts = font_css(pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_FONTS)
+
+    # Les polices sont intégrées : l'application ne contacte aucun serveur.
+    page = re.sub(r"<link\b[^>]*fonts\.g(?:oogleapis|static)\.com[^>]*>\s*", "", read("source.html"))
+    page = replace_once(page, "</style>", fonts + APP_CSS + "</style>")
+    page = replace_once(page, "/* @overlay_host */", read("overlay_host.js"))
+    page = replace_once(page, "<!-- @pip_host -->", f"<script>\n{read('pip_host.js')}</script>")
+    write("index.html", page)
+
+    write("overlay.html", replace_once(read("overlay_template.html"), "/*FONTS*/", fonts))
+
+
+if __name__ == "__main__":
+    main()

@@ -6,7 +6,7 @@ Application Windows qui écoute votre micro et affiche en direct la note que vou
 
 ## Démarrage rapide
 
-1. Lancez `variometre.exe`.
+1. Téléchargez `variometre.exe` depuis la [dernière version](https://github.com/HermesRhoDev/variometer/releases/latest) et lancez-le.
 2. Cliquez sur **Activer le micro**, puis chantez.
 3. Si rien ne s'affiche, baissez le **seuil de détection**.
 4. Appuyez sur **Alt + Maj + O** pour afficher l'overlay.
@@ -24,8 +24,11 @@ L'application a besoin de *Microsoft Edge WebView2 Runtime*. S'il manque, un mes
 ## Documentation
 
 - [Guide d'utilisation](docs/utilisation.md) : lecture de l'écran, raccourcis, toutes les options, dépannage
-- [Développement](docs/developpement.md) : compilation et organisation du code
+- [Développement](docs/developpement.md) : compilation, organisation du code et publication d'une version
+- [Historique des versions](CHANGELOG.md)
 
 ## Vie privée
 
 Le son est analysé sur votre ordinateur. L'application ne l'enregistre pas et ne l'envoie nulle part.
+
+Au lancement, elle demande seulement à GitHub le numéro de la dernière version. Aucune donnée sur vous ou votre voix n'est jointe, mais GitHub voit votre adresse IP, comme pour toute visite.

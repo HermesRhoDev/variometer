@@ -11,7 +11,7 @@ const MODIFIERS: Modifiers = Modifiers::ALT.union(Modifiers::SHIFT);
 
 pub struct Hotkeys {
     /// Les raccourcis restent enregistrés tant que le gestionnaire existe.
-    _manager: Option<GlobalHotKeyManager>,
+    manager: Option<GlobalHotKeyManager>,
     /// Faux si au moins un raccourci est déjà pris par un autre programme.
     pub available: bool,
 }
@@ -46,9 +46,11 @@ impl Hotkeys {
                 let _ = proxy.send_event(command.clone());
             }
         }));
-        Self {
-            _manager: manager,
-            available,
-        }
+        Self { manager, available }
+    }
+
+    /// Libère les raccourcis, pour qu'une nouvelle instance puisse les prendre.
+    pub fn release(&mut self) {
+        self.manager = None;
     }
 }

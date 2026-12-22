@@ -1,6 +1,6 @@
 [package]
 name = "variometre"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2021"
 description = "Variomètre vocal"
 
@@ -8,9 +8,18 @@ description = "Variomètre vocal"
 tao = "0.38"
 wry = "0.58"
 global-hotkey = "0.11"
+semver = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+ureq = { version = "3", default-features = false, features = ["native-tls"] }
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
 
 [build-dependencies]
 embed-resource = "3"

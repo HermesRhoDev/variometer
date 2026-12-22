@@ -21,6 +21,11 @@ APP_CSS = (
     ".mini.floating{position:fixed;inset:0;height:auto;z-index:10}"
     ".mini button{padding:6px 16px;font-size:.78rem;margin-top:4px}"
     ".top{flex-wrap:wrap}"
+    ".update{position:fixed;right:24px;bottom:24px;z-index:5;display:flex;flex-wrap:wrap;gap:12px;"
+    "align-items:center;max-width:calc(100vw - 48px);padding:16px 18px;border-radius:18px;"
+    "background:var(--bg);color:var(--ink);border:1.5px solid var(--accent);"
+    "box-shadow:0 8px 30px rgba(0,0,0,.3)}"
+    ".update[hidden]{display:none}"
 )
 
 
@@ -59,6 +64,7 @@ def main():
     page = replace_once(page, "</style>", fonts + APP_CSS + "</style>")
     page = replace_once(page, "/* @overlay_host */", read("overlay_host.js"))
     page = replace_once(page, "<!-- @pip_host -->", f"<script>\n{read('pip_host.js')}</script>")
+    page = replace_once(page, "<!-- @update_host -->", f"<script>\n{read('update_host.js')}</script>")
     write("index.html", page)
 
     write("overlay.html", replace_once(read("overlay_template.html"), "/*FONTS*/", fonts))

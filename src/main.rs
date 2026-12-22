@@ -6,6 +6,7 @@ mod command;
 mod hotkeys;
 mod overlay;
 mod pip;
+mod update;
 mod webview;
 
 use std::{error::Error, path::PathBuf};

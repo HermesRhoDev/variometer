@@ -6,6 +6,7 @@
 - [Options](#options)
 - [Overlay ou mode PiP ?](#overlay-ou-mode-pip-)
 - [Ce qui est conservé](#ce-qui-est-conservé)
+- [Mises à jour](#mises-à-jour)
 - [Dépannage](#dépannage)
 
 ## Lire l'écran
@@ -118,6 +119,16 @@ Les autres réglages (micro, seuil, diapason, notation, note de référence) rev
 
 Pour tout réinitialiser, fermez l'application et supprimez ce dossier.
 
+## Mises à jour
+
+Au lancement, l'application cherche une version stable plus récente. S'il y en a une, un encadré s'affiche en bas à droite :
+
+- **Mettre à jour** : télécharge la nouvelle version, vérifie le fichier, l'installe à la place de l'ancienne et redémarre l'application. Vos réglages enregistrés sont conservés.
+- **Voir les nouveautés** : ouvre la page de la version dans votre navigateur.
+- **Plus tard** : masque l'encadré jusqu'au prochain lancement.
+
+Rien n'est installé sans votre accord. Sans Internet, l'application fonctionne normalement. Votre version est indiquée dans le titre de la fenêtre.
+
 ## Dépannage
 
 | Problème | Solution |
@@ -130,4 +141,5 @@ Pour tout réinitialiser, fermez l'application et supprimez ce dossier.
 | « Raccourcis indisponibles » | Un autre programme utilise au moins l'un des deux raccourcis. Ce peut être un second Variomètre déjà ouvert. Fermez-le et relancez l'application. Le bouton **Overlay** et la case **Verrouillé** fonctionnent toujours. |
 | L'overlay est invisible en jeu | Passez le jeu en « plein écran fenêtré ». |
 | L'overlay ne réagit pas à la souris | Il est verrouillé : Alt + Maj + L. |
+| « La mise à jour a échoué » | Réessayez. Si l'exe est dans un dossier protégé, comme `Program Files`, déplacez-le ou cliquez sur **Télécharger à la main**. |
 | « Impossible de démarrer » | Installez *Microsoft Edge WebView2 Runtime*, disponible sur le site de Microsoft. |

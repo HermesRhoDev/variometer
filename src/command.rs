@@ -1,5 +1,8 @@
 //! Commandes envoyées à la boucle principale par les pages et les raccourcis.
 
+use crate::update::Update;
+use std::path::PathBuf;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
     /// Passer en mini-fenêtre (`true`) ou en sortir (`false`).
@@ -14,6 +17,15 @@ pub enum Command {
     DragOverlay,
     /// Mesure à afficher dans l'overlay, au format JSON.
     Measure(String),
+    /// Une version plus récente est publiée.
+    UpdateFound(Update),
+    /// L'utilisateur accepte la mise à jour.
+    InstallUpdate,
+    /// La nouvelle version est en place, à ce chemin.
+    UpdateInstalled(PathBuf),
+    UpdateFailed,
+    /// Ouvrir la page de téléchargement dans le navigateur.
+    OpenReleasePage,
 }
 
 impl Command {
@@ -31,6 +43,8 @@ impl Command {
             "ov:lock:1" => Self::LockOverlay(true),
             "ov:lock:0" => Self::LockOverlay(false),
             "ov:drag" => Self::DragOverlay,
+            "update:install" => Self::InstallUpdate,
+            "update:open" => Self::OpenReleasePage,
             _ => return None,
         })
     }
@@ -51,6 +65,8 @@ mod tests {
             ("ov:lock:1", Command::LockOverlay(true)),
             ("ov:lock:0", Command::LockOverlay(false)),
             ("ov:drag", Command::DragOverlay),
+            ("update:install", Command::InstallUpdate),
+            ("update:open", Command::OpenReleasePage),
             (
                 "ov:data:{\"f\":440}",
                 Command::Measure("{\"f\":440}".into()),

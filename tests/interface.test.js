@@ -235,6 +235,23 @@ test("la mini-fenêtre s'ouvre et se quitte avec Échap", async () => {
   assert.deepEqual(await page.evaluate(() => sent), ["ov:ready:0", "pip:on", "pip:off"]);
 });
 
+test("propose la mise à jour, l'installe et signale un échec", async () => {
+  assert.equal(await page.isVisible(".update"), false);
+  await page.evaluate(() => vvUpdate("available", "2.0.0", "1.2.0"));
+  assert.match(await text(".update span"), /2\.0\.0 est disponible \(vous avez la 1\.2\.0\)/);
+  await page.click("text=Voir les nouveautés");
+  await page.click("text=Mettre à jour");
+  assert.deepEqual(await page.evaluate(() => sent.slice(1)), ["update:open", "update:install"]);
+
+  await page.evaluate(() => vvUpdate("installing", "2.0.0", "1.2.0"));
+  assert.equal(await page.locator(".update button:visible").count(), 0);
+
+  await page.evaluate(() => vvUpdate("failed", "2.0.0", "1.2.0"));
+  assert.equal(await page.isVisible("text=Réessayer"), true);
+  await page.click("text=Plus tard");
+  assert.equal(await page.isVisible(".update"), false);
+});
+
 test("la politique de sécurité bloque tout accès réseau", async () => {
   const blocked = await page.evaluate(() =>
     fetch("https://app.localhost/x").then(

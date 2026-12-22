@@ -6,13 +6,15 @@ use crate::{
     hotkeys::Hotkeys,
     overlay::Overlay,
     pip,
+    update::{self, Update},
     webview::{self, Page},
     Result,
 };
+use std::{path::Path, process, thread};
 use tao::{
     dpi::LogicalSize,
     event::{Event, WindowEvent},
-    event_loop::{ControlFlow, EventLoopBuilder, EventLoopWindowTarget},
+    event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget},
     window::{Icon, Window, WindowBuilder, WindowId},
 };
 use wry::{WebContext, WebView};
@@ -20,6 +22,24 @@ use wry::{WebContext, WebView};
 const PAGE: &[u8] = include_bytes!("../assets/index.html");
 const ICON: &[u8] = include_bytes!("../assets/icon.rgba");
 const ICON_SIZE: u32 = 64;
+
+/// Avancement d'une mise à jour, tel qu'affiché par la page principale.
+#[derive(Clone, Copy)]
+enum UpdateStep {
+    Available,
+    Installing,
+    Failed,
+}
+
+impl UpdateStep {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Available => "available",
+            Self::Installing => "installing",
+            Self::Failed => "failed",
+        }
+    }
+}
 
 struct App {
     // La vue est déclarée avant la fenêtre pour être détruite avant elle.
@@ -29,10 +49,13 @@ struct App {
     hotkeys: Hotkeys,
     /// Présent tant que la fenêtre est réduite en mini-fenêtre.
     before_pip: Option<pip::Saved>,
+    update: Option<(Update, UpdateStep)>,
+    proxy: EventLoopProxy<Command>,
 }
 
 impl App {
-    fn handle(&mut self, command: Command) {
+    /// Exécute une commande. Renvoie vrai si l'application doit s'arrêter.
+    fn handle(&mut self, command: Command) -> bool {
         match command {
             Command::Pip(true) => self.enter_pip(),
             Command::Pip(false) => self.leave_pip(),
@@ -42,6 +65,7 @@ impl App {
                 // Une page qui vient de se charger n'est jamais en mini-fenêtre.
                 self.leave_pip();
                 self.lock_overlay(locked);
+                self.publish_update();
             }
             Command::LockOverlay(locked) => self.lock_overlay(locked),
             Command::ToggleLock => self.lock_overlay(!self.overlay.is_locked()),
@@ -49,7 +73,16 @@ impl App {
                 self.overlay.toggle();
                 self.publish_overlay_state();
             }
+            Command::UpdateFound(update) => {
+                self.update = Some((update, UpdateStep::Available));
+                self.publish_update();
+            }
+            Command::InstallUpdate => self.install_update(),
+            Command::UpdateFailed => self.set_update_step(UpdateStep::Failed),
+            Command::UpdateInstalled(exe) => return self.restart(&exe),
+            Command::OpenReleasePage => open_release_page(),
         }
+        false
     }
 
     /// Ferme la fenêtre demandée. Renvoie vrai si l'application doit s'arrêter.
@@ -80,6 +113,52 @@ impl App {
         self.publish_overlay_state();
     }
 
+    fn install_update(&mut self) {
+        let Some((update, step)) = &self.update else {
+            return;
+        };
+        if matches!(step, UpdateStep::Installing) {
+            return;
+        }
+        let (update, proxy) = (update.clone(), self.proxy.clone());
+        thread::spawn(move || {
+            let result = update::install(&update);
+            let _ =
+                proxy.send_event(result.map_or(Command::UpdateFailed, Command::UpdateInstalled));
+        });
+        self.set_update_step(UpdateStep::Installing);
+    }
+
+    /// Lance la nouvelle version. Renvoie vrai si celle-ci doit lui laisser la place.
+    fn restart(&mut self, exe: &Path) -> bool {
+        self.overlay.save_position();
+        self.hotkeys.release();
+        let started = process::Command::new(exe).spawn().is_ok();
+        if !started {
+            self.set_update_step(UpdateStep::Failed);
+        }
+        started
+    }
+
+    fn set_update_step(&mut self, new: UpdateStep) {
+        if let Some((_, step)) = &mut self.update {
+            *step = new;
+        }
+        self.publish_update();
+    }
+
+    fn publish_update(&self) {
+        if let Some((update, step)) = &self.update {
+            // Un numéro de version valide ne contient ni guillemet ni barre oblique inverse.
+            let _ = self.view.evaluate_script(&format!(
+                "window.vvUpdate&&vvUpdate('{}','{}','{}')",
+                step.name(),
+                update.version,
+                update::CURRENT
+            ));
+        }
+    }
+
     /// Met à jour les boutons et les options de la page principale.
     fn publish_overlay_state(&self) {
         let _ = self.view.evaluate_script(&format!(
@@ -91,10 +170,43 @@ impl App {
     }
 }
 
+fn open_release_page() {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+        let url: Vec<u16> = update::RELEASE_PAGE.encode_utf16().chain(Some(0)).collect();
+        // SAFETY : l'adresse est constante, finit par un zéro et vit jusqu'à la fin de l'appel.
+        unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                std::ptr::null(),
+                url.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                SW_SHOWNORMAL,
+            );
+        }
+    }
+}
+
+/// Cherche une mise à jour sans retarder le démarrage. Hors ligne, il ne se passe rien.
+fn look_for_update(proxy: EventLoopProxy<Command>) {
+    // Un programme en cours de développement ne doit pas se remplacer.
+    if cfg!(debug_assertions) {
+        return;
+    }
+    thread::spawn(move || {
+        update::clean_up();
+        if let Ok(Some(update)) = update::check() {
+            let _ = proxy.send_event(Command::UpdateFound(update));
+        }
+    });
+}
+
 fn build_window(target: &EventLoopWindowTarget<Command>) -> Result<Window> {
     let icon = Icon::from_rgba(ICON.to_vec(), ICON_SIZE, ICON_SIZE)?;
     Ok(WindowBuilder::new()
-        .with_title("Variomètre vocal")
+        .with_title(format!("Variomètre vocal {}", update::CURRENT))
         .with_window_icon(Some(icon))
         .with_inner_size(LogicalSize::new(1200.0, 700.0))
         .with_min_inner_size(pip::MIN_SIZE)
@@ -119,14 +231,21 @@ pub fn run() -> Result<()> {
         view,
         window,
         overlay: Overlay::new(&event_loop, &mut context, proxy.clone())?,
-        hotkeys: Hotkeys::register(proxy),
+        hotkeys: Hotkeys::register(proxy.clone()),
         before_pip: None,
+        update: None,
+        proxy: proxy.clone(),
     };
+    look_for_update(proxy);
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
-            Event::UserEvent(command) => app.handle(command),
+            Event::UserEvent(command) => {
+                if app.handle(command) {
+                    *control_flow = ControlFlow::Exit;
+                }
+            }
             Event::WindowEvent {
                 window_id,
                 event: WindowEvent::CloseRequested,

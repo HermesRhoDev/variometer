@@ -22,10 +22,12 @@ Le programme se trouve ensuite dans `target/release/variometre.exe`. Les pages y
 | `src/hotkeys.rs` | Raccourcis globaux |
 | `src/overlay.rs` | Fenêtre de l'overlay : affichage, verrouillage, position |
 | `src/pip.rs` | Mini-fenêtre |
+| `src/update.rs` | Recherche, vérification et installation des mises à jour |
 | `src/webview.rs` | Création des vues web et règles de sécurité |
 | `assets/source.html` | Interface principale et détection : **à modifier** |
 | `assets/overlay_host.js` | Options de l'overlay, ajoutées à la page principale : **à modifier** |
 | `assets/pip_host.js` | Mini-fenêtre côté page : **à modifier** |
+| `assets/update_host.js` | Encadré de mise à jour : **à modifier** |
 | `assets/overlay_template.html` | Page de l'overlay : **à modifier** |
 | `assets/make.py` | Génère les deux fichiers ci-dessous |
 | `assets/index.html`, `assets/overlay.html` | **Générés, ne pas modifier à la main** |
@@ -50,7 +52,7 @@ npm run build
 
 Recompilez ensuite l'application.
 
-`make.py` insère les scripts à la place des repères `@overlay_host` et `@pip_host` de `source.html` : gardez-les.
+`make.py` insère les scripts à la place des repères `@overlay_host`, `@pip_host` et `@update_host` de `source.html` : gardez-les.
 
 ## Vérifier
 
@@ -82,10 +84,25 @@ npm run format
 
 À chaque envoi, GitHub refait ces contrôles, cherche les failles connues des dépendances (aussi chaque lundi) et compile l'application sous Windows. L'exe se télécharge en bas de la page de chaque exécution, dans l'onglet **Actions**.
 
+## Publier une version
+
+1. Changez `version` dans `Cargo.toml`, puis lancez `cargo check` pour mettre à jour `Cargo.lock`.
+2. Décrivez les changements dans `CHANGELOG.md`, sous un titre `## <version>`.
+3. Envoyez le tout sur `main`.
+
+Si tous les contrôles passent, GitHub crée l'étiquette `v<version>` et publie l'exe avec ces notes. Les utilisateurs se le voient proposer à leur prochain lancement. Sans changement de numéro, rien n'est publié.
+
+Pour une version d'essai, utilisez un numéro comme `1.3.0-beta.1` : elle est publiée comme préversion et n'est jamais proposée automatiquement.
+
+Pour retirer une version défectueuse, supprimez-la sur GitHub, puis publiez-en une corrigée avec un numéro supérieur.
+
+La recherche de mise à jour est désactivée avec `cargo run` et ne fonctionne que si le dépôt est public.
+
 ## Sécurité
 
 - `is_local` (`src/webview.rs`) n'accepte que les pages intégrées.
 - La politique `CSP` du même fichier interdit tout accès réseau aux pages. Un nouveau contenu externe serait bloqué.
+- Une mise à jour n'est installée que si elle vient des versions de ce dépôt, en HTTPS, et si son empreinte SHA-256 est celle annoncée par GitHub. L'exe n'est pas signé : protégez votre compte GitHub par une double authentification.
 - Seule la page principale a accès au micro. Toute autre autorisation est refusée.
 
 ## Changer les raccourcis
@@ -103,6 +120,8 @@ Les pages envoient ces textes avec `window.ipc.postMessage`. `Command::parse` (`
 | `ov:lock:1`, `ov:lock:0` | Verrouiller ou déverrouiller |
 | `ov:ready:1`, `ov:ready:0` | Page principale prête, avec le verrouillage enregistré |
 | `ov:drag` | Commencer à déplacer l'overlay |
+| `update:install` | Installer la mise à jour proposée |
+| `update:open` | Ouvrir la page de la version |
 | `ov:data:{…}` | Mesure à afficher dans l'overlay |
 
-En retour, l'application appelle `vvOverlayState(affiché, verrouillé, raccourcisOk)` dans la page principale, et `push(…)` et `setLocked(…)` dans l'overlay.
+En retour, l'application appelle `vvOverlayState(affiché, verrouillé, raccourcisOk)` et `vvUpdate(étape, version, actuelle)` dans la page principale, et `push(…)` et `setLocked(…)` dans l'overlay.

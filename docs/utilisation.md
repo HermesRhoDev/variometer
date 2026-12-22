@@ -14,7 +14,7 @@
 
 - **Note** : la note la plus proche de votre voix, avec son octave. En dessous, son nom dans l'autre notation (La4 / A4) et la fréquence en hertz.
 - **Cadran** : l'écart avec la note exacte, en cents. Un demi-ton vaut 100 cents. À gauche (♭) vous êtes trop bas, à droite (♯) trop haut.
-- **Courbe** : l'historique récent de votre voix. Un trou correspond à un moment sans note détectée.
+- **Courbe** : les 7 dernières secondes de votre voix. Un trou correspond à un moment sans note détectée.
 
 | Écart | Affichage dans la fenêtre principale |
 |---|---|
@@ -77,7 +77,7 @@ Bon réglage : la barre reste sous le trait quand vous vous taisez et le dépass
 
 ### Diapason
 
-Fréquence du La4, de 400 à 480 Hz (**440** par défaut). Changez-la pour vous accorder à un enregistrement ou à un instrument réglé autrement, par exemple 442 ou 415. Ce réglage modifie aussi la note de référence et efface la courbe.
+Fréquence du La4, de 400 à 480 Hz (**440** par défaut). Une valeur hors de ces bornes est refusée. Changez-la pour vous accorder à un enregistrement ou à un instrument réglé autrement, par exemple 442 ou 415. Ce réglage modifie aussi la note de référence et efface la courbe.
 
 ### Notation
 
@@ -94,7 +94,7 @@ Joue une note à intervalles réguliers pour vous aider à vous caler dessus. Pe
 | **Toutes les (s)** | Temps entre le **début** d'une note et le début de la suivante. S'il est plus court que la durée, les notes s'enchaînent presque sans pause. | 10 |
 | **Volume** | Volume de la note. | 40 |
 | **Détecter ma voix pendant la note** | Décoché : la détection se met en pause pendant que la note joue. | Coché |
-| **Lancer la note** | Démarre ou arrête la répétition. | |
+| **Lancer la note** | Démarre la répétition, ou l'arrête en coupant aussitôt le son. | |
 
 Avec des **haut-parleurs**, décochez la détection, sinon le micro capte la note jouée. Avec un **casque**, laissez-la cochée pour vous comparer en direct.
 
@@ -124,6 +124,7 @@ Pour tout réinitialiser, fermez l'application et supprimez ce dossier.
 |---|---|
 | « Micro refusé » | Paramètres Windows > Confidentialité > Microphone : autorisez l'accès, y compris pour les applications de bureau. |
 | « Aucun micro détecté » | Branchez un micro et réessayez. |
+| « Micro déconnecté » ou « Ce micro n'est plus disponible » | Rebranchez-le ou choisissez une autre entrée, puis cliquez sur **Activer le micro**. |
 | « Micro utilisé par une autre application » | Fermez l'application qui l'utilise. |
 | Rien ne s'affiche quand vous chantez | Vérifiez l'entrée micro, puis baissez le seuil de détection. |
 | « Raccourcis indisponibles » | Un autre programme utilise au moins l'un des deux raccourcis. Ce peut être un second Variomètre déjà ouvert. Fermez-le et relancez l'application. Le bouton **Overlay** et la case **Verrouillé** fonctionnent toujours. |
